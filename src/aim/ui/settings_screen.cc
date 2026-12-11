@@ -256,7 +256,7 @@ class SettingsScreen : public UiScreen {
       } else {
         updater_.settings.clear_explicit_display_name();
         ImGui::SameLine();
-        ImGui::HelpMarker("默认使用刷新率最高的显示器");
+        ImGui::HelpMarker("默认使用系统设置的主显示器，重启后生效。");
       }
 
       ImGui::SpacedSeparator();

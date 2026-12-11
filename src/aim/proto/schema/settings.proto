@@ -76,8 +76,7 @@ message Settings {
 
   MsaaLevel msaa_level = 23;
 
-  // By default the display with the highest refresh rate will be chosen.
-  // Specify the name of a different display to use here if that is not correct.
+  // Defaults to the system primary display. Set a name to override it.
   string explicit_display_name = 24;
 
   BackupSettings db_backups = 25;

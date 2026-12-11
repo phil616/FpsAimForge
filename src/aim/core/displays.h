@@ -1,7 +1,10 @@
 #pragma once
 
+#include <algorithm>
 #include <optional>
+#include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "SDL3/SDL_error.h"
@@ -64,41 +67,29 @@ static std::vector<DisplayInfo> ListDisplays() {
   return result;
 }
 
-static std::optional<DisplayInfo> SelectDisplay(const std::optional<Settings>& settings) {
-  std::string explicit_display_name;
-  if (settings) {
-    explicit_display_name = settings->explicit_display_name();
-  }
-
-  auto displays = ListDisplays();
+static std::optional<DisplayInfo> SelectDisplay(std::span<const DisplayInfo> displays,
+                                               std::string_view explicit_display_name) {
   if (displays.empty()) {
     return {};
   }
 
   if (!explicit_display_name.empty()) {
-    // Try to find a a display with matching name.
-    for (const DisplayInfo& display : displays) {
-      if (display.name == explicit_display_name) {
-        return display;
-      }
+    auto selected = std::ranges::find(displays, explicit_display_name, &DisplayInfo::name);
+    if (selected != displays.end()) {
+      return *selected;
     }
   }
 
-  // Select the monitor with the highest refresh rate.
-  DisplayInfo result = displays[0];
-  float highest_refresh_rate = -1.0f;
-  for (const DisplayInfo& display : displays) {
-    if (display.refresh_rate < highest_refresh_rate) {
-      continue;
-    }
-    if (display.refresh_rate == highest_refresh_rate && !display.is_primary) {
-      continue;
-    }
-    result = display;
-    highest_refresh_rate = display.refresh_rate;
-  }
+  auto primary = std::ranges::find(displays, true, &DisplayInfo::is_primary);
+  return primary != displays.end() ? *primary : displays.front();
+}
 
-  return result;
+static std::optional<DisplayInfo> SelectDisplay(const std::optional<Settings>& settings) {
+  std::string_view display_name;
+  if (settings) {
+    display_name = settings->explicit_display_name();
+  }
+  return SelectDisplay(ListDisplays(), display_name);
 }
 
 }  // namespace aim
