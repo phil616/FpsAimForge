@@ -25,47 +25,47 @@ void DrawWallArcEditor(WallArcScenarioDef& d) {
   ImGui::IdGuard cid("WallArcEditor");
 
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Width");
+  ImGui::Text("宽度");
   ImGui::SameLine();
-  DrawRegionLengthEditor("Width", RegionLength::kXPercentValue, d.mutable_width(), 50);
+  DrawRegionLengthEditor("宽度", RegionLength::kXPercentValue, d.mutable_width(), 50);
   ImGui::SameLine();
-  ImGui::HelpMarker("The arc will be stretched over the specified width");
+  ImGui::HelpMarker("将弧线拉伸至指定宽度");
 
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Height");
+  ImGui::Text("高度");
   ImGui::SameLine();
-  DrawRegionLengthEditor("Height", RegionLength::kYPercentValue, d.mutable_height(), 50);
+  DrawRegionLengthEditor("高度", RegionLength::kYPercentValue, d.mutable_height(), 50);
 
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Height range");
+  ImGui::Text("高度范围");
   ImGui::SameLine();
   DrawOptionalRegionLengthEditor(
-      "Height range",
+      "高度范围",
       RegionLength::kYPercentValue,
       PROTO_PTR_FIELD(RegionLength, WallArcScenarioDef, &d, height_jitter),
       0);
 
-  ImGui::InputBool("Reflect", PROTO_BOOL_FIELD(WallArcScenarioDef, &d, reflect));
+  ImGui::InputBool("上下翻转", PROTO_BOOL_FIELD(WallArcScenarioDef, &d, reflect));
   ImGui::SameLine();
-  ImGui::HelpMarker("Turn the arc upside down.");
+  ImGui::HelpMarker("将弧线上下翻转。");
 
-  ImGui::InputBool("Start on floor", PROTO_BOOL_FIELD(WallArcScenarioDef, &d, start_on_ground));
+  ImGui::InputBool("从地面开始", PROTO_BOOL_FIELD(WallArcScenarioDef, &d, start_on_ground));
 }
 
 void DrawSineEditor(SineScenarioDef& d) {
   ImGui::IdGuard cid("SineEditor");
 
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Height");
+  ImGui::Text("高度");
   ImGui::SameLine();
-  DrawRegionLengthEditor("Height", RegionLength::kYPercentValue, d.mutable_height(), 20);
+  DrawRegionLengthEditor("高度", RegionLength::kYPercentValue, d.mutable_height(), 20);
 
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Width");
+  ImGui::Text("宽度");
   ImGui::SameLine();
-  DrawRegionLengthEditor("Width", RegionLength::kXPercentValue, d.mutable_width(), 20);
+  DrawRegionLengthEditor("宽度", RegionLength::kXPercentValue, d.mutable_width(), 20);
 
-  ImGui::InputBool("Going left", PROTO_BOOL_FIELD(SineScenarioDef, &d, going_left));
+  ImGui::InputBool("初始向左", PROTO_BOOL_FIELD(SineScenarioDef, &d, going_left));
 }
 
 void DrawCircleEditor(CircleScenarioDef& d) {
@@ -73,12 +73,12 @@ void DrawCircleEditor(CircleScenarioDef& d) {
   ImGui::IdGuard cid("CircleEditor");
 
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Radius");
+  ImGui::Text("半径");
   ImGui::SameLine();
-  DrawRegionLengthEditor("Radius", RegionLength::kXPercentValue, d.mutable_radius(), 30);
+  DrawRegionLengthEditor("半径", RegionLength::kXPercentValue, d.mutable_radius(), 30);
 
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Final radius");
+  ImGui::Text("最终半径");
   ImGui::SameLine();
   DrawOptionalRegionLengthEditor("FinalRadius",
                                  RegionLength::kXPercentValue,
@@ -86,19 +86,19 @@ void DrawCircleEditor(CircleScenarioDef& d) {
                                  10);
   ImGui::SameLine();
   ImGui::HelpMarker(
-      "The radius will change to this value over the duration of the scenario (or until "
-      "direction change)");
+      "半径会在场景运行期间逐渐变为此值"
+      "（或在改变方向时达到此值）。");
 
-  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Start degrees")
+  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("起始角度")
                         .set_step(5, 30)
                         .set_width(char_x * 10),
                     PROTO_FLOAT_FIELD(CircleScenarioDef, &d, start_degrees));
   ImGui::SameLine();
-  ImGui::HelpMarker("0 degrees starts at 3 o'clock and rotates counter clockwise.");
+  ImGui::HelpMarker("0 度从钟面 3 点位置开始，沿逆时针方向旋转。");
 
-  ImGui::InputBool("Start clockwise", PROTO_BOOL_FIELD(CircleScenarioDef, &d, rotate_clockwise));
+  ImGui::InputBool("初始顺时针", PROTO_BOOL_FIELD(CircleScenarioDef, &d, rotate_clockwise));
 
-  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Switch direction after time")
+  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("换向间隔")
                         .set_is_optional()
                         .set_step(1, 5)
                         .set_min(5)
@@ -108,14 +108,14 @@ void DrawCircleEditor(CircleScenarioDef& d) {
 
   ImGui::SpacedSeparator();
 
-  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Stretch Y")
+  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("纵向拉伸")
                         .set_step(0.05, 0.1)
                         .set_default(0.8)
                         .set_min(0.1)
                         .set_is_optional()
                         .set_width(char_x * 10),
                     PROTO_FLOAT_FIELD(CircleScenarioDef, &d, stretch_y));
-  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Stretch X")
+  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("横向拉伸")
                         .set_step(0.05, 0.1)
                         .set_default(0.8)
                         .set_min(0.1)
@@ -126,24 +126,24 @@ void DrawCircleEditor(CircleScenarioDef& d) {
   ImGui::SpacedSeparator();
 
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Depth");
+  ImGui::Text("深度");
   ImGui::SameLine();
-  DrawRegionLengthEditor("Depth", RegionLength::kDepthPercentValue, d.mutable_depth(), 0);
+  DrawRegionLengthEditor("深度", RegionLength::kDepthPercentValue, d.mutable_depth(), 0);
   ImGui::SameLine();
-  ImGui::HelpMarker("Distance away from the wall");
+  ImGui::HelpMarker("距墙距离");
 }
 
 void DrawWallWanderProfile(float char_x, WallWanderProfile* p) {
-  ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("Time between turns")
+  ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("转向间隔")
                                 .set_step(0.1, 2)
                                 .set_min(0.1)
                                 .set_default(2)
                                 .set_width(char_x * 10),
                             PROTO_JITTERED_FIELD(WallWanderProfile, p, turn_time));
   ImGui::SameLine();
-  ImGui::HelpMarker("The amount of time to turn in a single direction before switching.");
+  ImGui::HelpMarker("切换方向前，持续向同一方向转动的时间。");
 
-  ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("Turn rate")
+  ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("转向速率")
                                 .set_step(10, 30)
                                 .set_default(300)
                                 .set_min(0)
@@ -151,8 +151,8 @@ void DrawWallWanderProfile(float char_x, WallWanderProfile* p) {
                             PROTO_JITTERED_FIELD(WallWanderProfile, p, turn_rate));
   ImGui::SameLine();
   ImGui::HelpMarker(
-      "The number of degrees to turn per second. The turn rate will accelerate smoothly "
-      "between turns base on turn time.");
+      "每秒转过的角度。两次转向之间，"
+      "转速会根据转向时间平滑变化。");
 }
 
 void DrawWallWanderEditor(WallWanderScenarioDef& d) {
@@ -162,10 +162,10 @@ void DrawWallWanderEditor(WallWanderScenarioDef& d) {
   if (d.profiles_size() == 0) {
     d.add_profiles();
   }
-  ImGui::Text("Wander profiles");
+  ImGui::Text("游走配置");
   ImGui::Indent();
   DrawProfileList("WanderProfileList",
-                  "Profile",
+                  "配置",
                   PROTO_PTR_FIELD(ProfileListInfo, WallWanderScenarioDef, &d, profiles_info),
                   d.mutable_profiles(),
                   std::bind_front(&DrawWallWanderProfile, char_x));
@@ -176,7 +176,7 @@ void DrawLinearEditor(LinearScenarioDef& d) {
   float char_x = ImGui::GetDefaultCharSizeX();
   ImGui::IdGuard cid("LinearEditor");
 
-  ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("Angle")
+  ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("角度")
                                 .set_step(1, 3)
                                 .set_min(0)
                                 .set_max(90)
@@ -185,7 +185,7 @@ void DrawLinearEditor(LinearScenarioDef& d) {
                             PROTO_JITTERED_FIELD(LinearScenarioDef, &d, angle));
 
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Initial left/right direction");
+  ImGui::Text("初始水平方向");
   ImGui::SameLine();
   Direction left_right_direction_type = d.has_left_right_initial_direction()
                                             ? d.left_right_initial_direction()
@@ -197,7 +197,7 @@ void DrawLinearEditor(LinearScenarioDef& d) {
   d.set_left_right_initial_direction(left_right_direction_type);
 
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Initial up/down direction");
+  ImGui::Text("初始垂直方向");
   ImGui::SameLine();
   Direction up_down_direction_type = d.up_down_initial_direction();
   ImGui::SimpleTypeDropdown(
@@ -211,11 +211,11 @@ void DrawBarrelEditor(ScenarioDef& def) {
   BarrelScenarioDef& d = *def.mutable_barrel_def();
 
   if (!def.room().has_barrel_room()) {
-    ImGui::Text("Must use barrel room");
+    ImGui::Text("需要使用桶形房间");
     return;
   }
 
-  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Redirect to percent of center")
+  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("反弹朝向的中心区域比例")
                         .set_step(1, 5)
                         .set_min(1)
                         .set_default(40)
@@ -223,11 +223,8 @@ void DrawBarrelEditor(ScenarioDef& def) {
                     PROTO_PERCENT_FIELD(BarrelScenarioDef, &d, direction_radius_percent));
   ImGui::SameLine();
   ImGui::HelpMarker(
-      "When the target collides with the wall it will be redirected in the direction of a "
-      "random "
-      "point within the specified portion of the center. The smaller the radius the more it "
-      "will "
-      "be redirected towards the center of the circle.");
+      "目标撞墙后，会朝中心区域内的随机位置反弹。"
+      "区域半径越小，反弹方向越接近圆心。");
 
   if (!d.has_target_placement_strategy()) {
     d.mutable_target_placement_strategy()->mutable_min_distance()->set_value(15);
@@ -240,7 +237,7 @@ void DrawBarrelEditor(ScenarioDef& def) {
 
 void DrawBounceProfile(float char_x, BounceProfile* p) {
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Bounce height");
+  ImGui::Text("弹跳高度");
   ImGui::SameLine();
   DrawJitteredRegionLengthEditor("BounceHeight",
                                  RegionLength::kYPercentValue,
@@ -248,16 +245,16 @@ void DrawBounceProfile(float char_x, BounceProfile* p) {
                                  p->mutable_height_jitter(),
                                  30);
 
-  ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("Bounce delay")
+  ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("弹跳延迟")
                                 .set_step(0.01, 0.05)
                                 .set_zero_is_unset()
                                 .set_min(0)
                                 .set_default(0)
                                 .set_width(char_x * 10),
                             PROTO_JITTERED_FIELD(BounceProfile, p, delay_seconds));
-  ImGui::InputBool("Only delay on floor", PROTO_BOOL_FIELD(BounceProfile, p, only_delay_on_floor));
+  ImGui::InputBool("仅在地面延迟", PROTO_BOOL_FIELD(BounceProfile, p, only_delay_on_floor));
 
-  ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("Float time")
+  ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("滞空时间")
                                 .set_step(0.01, 0.05)
                                 .set_zero_is_unset()
                                 .set_min(0)
@@ -266,20 +263,20 @@ void DrawBounceProfile(float char_x, BounceProfile* p) {
                             PROTO_JITTERED_FIELD(BounceProfile, p, float_time));
 
   ImGui::InputJitteredFloat(
-      GetDefaultMultiplierInputParams("Speed multiplier").set_is_optional().set_width(char_x * 10),
+      GetDefaultMultiplierInputParams("速度倍率").set_is_optional().set_width(char_x * 10),
       PROTO_JITTERED_FIELD(BounceProfile, p, speed_multiplier));
 
-  ImGui::InputJitteredFloat(GetDefaultMultiplierInputParams("Acceleration multiplier")
+  ImGui::InputJitteredFloat(GetDefaultMultiplierInputParams("加速度倍率")
                                 .set_is_optional()
                                 .set_width(char_x * 10),
                             PROTO_JITTERED_FIELD(BounceProfile, p, acceleration_multiplier));
 
-  ImGui::InputJitteredFloat(GetDefaultMultiplierInputParams("Downward speed multiplier")
+  ImGui::InputJitteredFloat(GetDefaultMultiplierInputParams("下落速度倍率")
                                 .set_is_optional()
                                 .set_width(char_x * 10),
                             PROTO_JITTERED_FIELD(BounceProfile, p, down_speed_multiplier));
 
-  ImGui::InputJitteredFloat(GetDefaultMultiplierInputParams("Downward acceleration multiplier")
+  ImGui::InputJitteredFloat(GetDefaultMultiplierInputParams("下落加速度倍率")
                                 .set_is_optional()
                                 .set_width(char_x * 10),
                             PROTO_JITTERED_FIELD(BounceProfile, p, down_acceleration_multiplier));
@@ -290,23 +287,23 @@ void DrawBounceEditor(BounceScenarioDef& d) {
   ImGui::IdGuard cid("BounceEditor");
 
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Floor height");
+  ImGui::Text("地面高度");
   ImGui::SameLine();
   DrawOptionalRegionLengthEditor("FloorHeight",
                                  RegionLength::kYPercentValue,
                                  PROTO_PTR_FIELD(RegionLength, BounceScenarioDef, &d, floor_height),
                                  0);
-  ImGui::InputBool("Start on floor", PROTO_BOOL_FIELD(BounceScenarioDef, &d, start_on_floor));
+  ImGui::InputBool("从地面开始", PROTO_BOOL_FIELD(BounceScenarioDef, &d, start_on_floor));
 
   ImGui::SpacedSeparator();
 
   if (d.bounce_profiles_size() == 0) {
     d.add_bounce_profiles();
   }
-  ImGui::Text("Bounce profiles");
+  ImGui::Text("弹跳配置");
   ImGui::Indent();
   DrawProfileList("BounceProfileList",
-                  "Profile",
+                  "配置",
                   PROTO_PTR_FIELD(ProfileListInfo, BounceScenarioDef, &d, bounce_profiles_info),
                   d.mutable_bounce_profiles(),
                   std::bind_front(&DrawBounceProfile, char_x));
@@ -315,15 +312,15 @@ void DrawBounceEditor(BounceScenarioDef& d) {
 
 void DrawAngleStrafeProfile(float char_x, AngleStrafeProfile* p) {
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Distance");
+  ImGui::Text("距离");
   ImGui::SameLine();
-  DrawJitteredRegionLengthEditor("Distance",
+  DrawJitteredRegionLengthEditor("距离",
                                  RegionLength::kXPercentValue,
                                  p->mutable_distance(),
                                  p->mutable_distance_jitter(),
                                  30);
 
-  ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("Angle")
+  ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("角度")
                                 .set_step(1, 3)
                                 .set_min(0)
                                 .set_max(60)
@@ -332,7 +329,7 @@ void DrawAngleStrafeProfile(float char_x, AngleStrafeProfile* p) {
                             PROTO_JITTERED_FIELD(AngleStrafeProfile, p, angle));
 
   if (p->angle() > 0 || p->angle_jitter() > 0) {
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Direction change chance")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("换向概率")
                           .set_step(1, 5)
                           .set_range(0, 100)
                           .set_default(50)
@@ -342,14 +339,14 @@ void DrawAngleStrafeProfile(float char_x, AngleStrafeProfile* p) {
     p->clear_direction_change_percent();
   }
 
-  ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("Speed multiplier")
+  ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("速度倍率")
                                 .set_is_optional()
                                 .set_step(0.05, 0.2)
                                 .set_min(0)
                                 .set_default(1)
                                 .set_width(char_x * 10),
                             PROTO_JITTERED_FIELD(AngleStrafeProfile, p, speed_multiplier));
-  ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("Acceleration multiplier")
+  ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("加速度倍率")
                                 .set_is_optional()
                                 .set_step(0.05, 0.2)
                                 .set_min(0)
@@ -357,7 +354,7 @@ void DrawAngleStrafeProfile(float char_x, AngleStrafeProfile* p) {
                                 .set_width(char_x * 10),
                             PROTO_JITTERED_FIELD(AngleStrafeProfile, p, acceleration_multiplier));
 
-  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Center bias")
+  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("向中心偏移")
                         .set_is_optional()
                         .set_step(0.1, 0.5)
                         .set_min(0.1)
@@ -366,8 +363,8 @@ void DrawAngleStrafeProfile(float char_x, AngleStrafeProfile* p) {
                     PROTO_FLOAT_FIELD(AngleStrafeProfile, p, center_bias));
   ImGui::SameLine();
   ImGui::HelpMarker(
-      "If close to the edge will shorten/lengthen the next strafe to encourage moving towards the "
-      "center. 0.10 means lengthen the strafe by 10%");
+      "靠近边缘时，通过缩短或延长下一次移动来引导目标向中心靠拢。"
+      "0.10 表示将移动距离延长 10%。");
 }
 
 void DrawAngleStrafeEditor(AngleStrafeScenarioDef& w) {
@@ -381,10 +378,10 @@ void DrawAngleStrafeEditor(AngleStrafeScenarioDef& w) {
 
   ImGui::SpacedSeparator();
 
-  ImGui::Text("Strafe profiles");
+  ImGui::Text("变向配置");
   ImGui::Indent();
   DrawProfileList("StrafeProfileList",
-                  "Profile",
+                  "配置",
                   PROTO_PTR_FIELD(ProfileListInfo, AngleStrafeScenarioDef, &w, profiles_info),
                   w.mutable_profiles(),
                   std::bind_front(&DrawAngleStrafeProfile, char_x));
@@ -399,8 +396,8 @@ void DrawCenteringEditor(CenteringScenarioDef& c) {
   float char_x = ImGui::GetDefaultCharSizeX();
   ImGui::IdGuard cid("CenteringEditor");
 
-  const char* kPoints = "Points";
-  const char* kAngle = "Angle";
+  const char* kPoints = "路径点";
+  const char* kAngle = "角度";
 
   std::string type = kPoints;
   if (c.has_angle()) {
@@ -408,7 +405,7 @@ void DrawCenteringEditor(CenteringScenarioDef& c) {
   }
 
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Type");
+  ImGui::Text("类型");
   ImGui::SameLine();
   ImGui::SimpleDropdown("##TypeDrop", &type, {kPoints, kAngle}, char_x * 13);
 
@@ -423,15 +420,15 @@ void DrawCenteringEditor(CenteringScenarioDef& c) {
 
   if (use_angle) {
     ImGui::Indent();
-    ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("Angle degrees")
+    ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("角度（度）")
                                   .set_step(1, 5)
                                   .set_width(char_x * 12),
                               PROTO_JITTERED_FIELD(CenteringScenarioDef, &c, angle));
     ImGui::SameLine();
     ImGui::HelpMarker(
-        "Specify just the angle of movement and how far to travel. Typically used with Barrel "
-        "rooms.");
-    DrawRegionLengthEditor("Length", RegionLength::kXPercentValue, c.mutable_angle_length(), 50);
+        "只指定移动方向和距离。通常用于"
+        "桶形房间。");
+    DrawRegionLengthEditor("长度", RegionLength::kXPercentValue, c.mutable_angle_length(), 50);
     ImGui::Unindent();
   } else {
     // Ensure two wall points.
@@ -440,13 +437,13 @@ void DrawCenteringEditor(CenteringScenarioDef& c) {
     }
 
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Point 1");
+    ImGui::Text("点 1");
     ImGui::Indent();
     DrawRegionVec2Editor("Point1", c.mutable_wall_points(0));
     ImGui::Unindent();
 
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Point 2");
+    ImGui::Text("点 2");
     ImGui::Indent();
     DrawRegionVec2Editor("Point2", c.mutable_wall_points(1));
     ImGui::Unindent();
@@ -455,7 +452,7 @@ void DrawCenteringEditor(CenteringScenarioDef& c) {
     for (int i = 2; i < c.wall_points_size(); ++i) {
       ImGui::IdGuard lid("ExtraPoint", i);
       ImGui::AlignTextToFramePadding();
-      ImGui::TextFmt("Point {}", i + 1);
+      ImGui::TextFmt("点 {}", i + 1);
       ImGui::SameLine();
       if (ImGui::Button(icons::kCancel)) {
         remove_at_i = i;
@@ -466,7 +463,7 @@ void DrawCenteringEditor(CenteringScenarioDef& c) {
     }
 
     ImGui::Spacing();
-    if (ImGui::Button("Add point")) {
+    if (ImGui::Button("添加点")) {
       c.add_wall_points();
     }
 
@@ -515,7 +512,7 @@ void DrawShotTypeEditor(ShotType& s) {
   }
 
   if (type == ShotType::kPoke) {
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Poke kill time")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("瞄准击破所需时间")
                           .set_step(0.01, 0.1)
                           .set_min(0.01)
                           .set_default(0.1)
@@ -525,7 +522,7 @@ void DrawShotTypeEditor(ShotType& s) {
   }
 
   if (type == ShotType::kClickMulti) {
-    ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("Clicks to kill")
+    ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("击破所需点击次数")
                         .set_step(1, 2)
                         .set_min(2)
                         .set_default(3)
@@ -534,8 +531,8 @@ void DrawShotTypeEditor(ShotType& s) {
   }
 
   if (type == ShotType::kClickMulti || type == ShotType::kClickSingle) {
-    ImGui::InputBool("Remove on miss", PROTO_BOOL_FIELD(ShotType, &s, remove_closest_on_miss));
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Ghost on miss")
+    ImGui::InputBool("未命中时移除", PROTO_BOOL_FIELD(ShotType, &s, remove_closest_on_miss));
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("未命中时虚化")
                           .set_is_optional()
                           .set_step(0.05, 0.2)
                           .set_min(0.05)
@@ -544,20 +541,20 @@ void DrawShotTypeEditor(ShotType& s) {
                       PROTO_FLOAT_FIELD(ShotType, &s, ghost_closest_on_miss));
     ImGui::SameLine();
     ImGui::HelpMarker(
-        "The closest target will become a ghost on miss and be removed after the specified time");
+        "未命中时，最近的目标会虚化，并在指定时间后移除。");
     if (s.has_ghost_closest_on_miss()) {
       ImGui::Indent();
-      ImGui::InputBool("Unghost instead of remove",
+      ImGui::InputBool("到时恢复为实体",
                        PROTO_BOOL_FIELD(ShotType, &s, unghost_miss_on_expiration));
       ImGui::SameLine();
       ImGui::HelpMarker(
-          "When the time expires the target will become clickable agazin instead of being removed");
+          "时间到后，目标恢复为可点击状态并留在场上。");
       ImGui::Unindent();
     } else {
       s.clear_unghost_miss_on_expiration();
     }
 
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Click rate")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("射击间隔")
                           .set_is_optional()
                           .set_step(0.05, 0.2)
                           .set_min(0.05)
@@ -565,33 +562,33 @@ void DrawShotTypeEditor(ShotType& s) {
                           .set_width(char_x * 10),
                       PROTO_FLOAT_FIELD(ShotType, &s, click_rate_seconds));
     ImGui::SameLine();
-    ImGui::HelpMarker("The amount of time in seconds after shooting before you can shoot again");
+    ImGui::HelpMarker("开火后到下一次可开火的间隔（秒）");
 
     bool has_reload = s.has_reload();
-    ImGui::InputBool("Reload", CreateBoolField(&has_reload));
+    ImGui::InputBool("装填", CreateBoolField(&has_reload));
     ImGui::SameLine();
     ImGui::HelpMarker(
-        "There is no accuracy penalty but you will have to reload if you miss too many consecutive "
-        "shots");
+        "未命中不会扣除准确率分数，但连续未命中"
+        "过多时需要重新装填。");
     if (has_reload) {
       s.set_accuracy_penalty(AccuracyPenalty::ACCURACY_PENALTY_NONE);
       ImGui::Indent();
-      ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("Max shots")
+      ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("最大弹量")
                           .set_step(1, 1)
                           .set_default(3)
                           .set_min(1)
                           .set_width(char_x * 10),
                       PROTO_INT_FIELD(ReloadInfo, s.mutable_reload(), max_shots));
-      ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("Reload on hit")
+      ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("命中时补充弹量")
                           .set_step(1, 1)
                           .set_default(3)
                           .set_min(1)
                           .set_width(char_x * 10),
                       PROTO_INT_FIELD(ReloadInfo, s.mutable_reload(), num_to_reload_on_hit));
       ImGui::SameLine();
-      ImGui::HelpMarker("Number of shots to reload on a hit up to the \"max shots\".");
+      ImGui::HelpMarker("每次命中补充的弹量，总量不超过最大弹量。");
 
-      ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Reload time")
+      ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("装填时间")
                             .set_step(0.05, 0.2)
                             .set_min(0.01)
                             .set_default(0.5)
@@ -612,16 +609,16 @@ void DrawShotTypeEditor(ShotType& s) {
   }
 
   if (type == ShotType::kTrackingKill) {
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Health time")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("击破所需时间")
                           .set_step(0.01, 0.1)
                           .set_min(0.01)
                           .set_default(0.4)
                           .set_width(char_x * 10),
                       PROTO_FLOAT_FIELD(ShotType, &s, health_seconds));
     ImGui::SameLine();
-    ImGui::HelpMarker("The amount of time in seconds to kill the target.");
+    ImGui::HelpMarker("击破目标所需的时间（秒）。");
 
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Health regen rate")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("生命恢复速率")
                           .set_step(0.1, 0.5)
                           .set_min(0.1)
                           .set_default(1)
@@ -630,10 +627,10 @@ void DrawShotTypeEditor(ShotType& s) {
                       PROTO_FLOAT_FIELD(ShotType, &s, health_regen_rate));
     ImGui::SameLine();
     ImGui::HelpMarker(
-        "The rate health is regenerated if you switch off target before killing. 1 means regen "
-        "at same rate as health is taken away for hits.");
+        "击破前移开准星时，目标恢复生命的速度。设为 1 表示"
+        "恢复速度与命中时的扣血速度相同。");
 
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Health forgiveness time")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("击破宽限时间")
                           .set_step(0.01, 0.05)
                           .set_min(0.01)
                           .set_max(5)
@@ -643,11 +640,11 @@ void DrawShotTypeEditor(ShotType& s) {
                       PROTO_FLOAT_FIELD(ShotType, &s, remove_if_below_health_seconds));
     ImGui::SameLine();
     ImGui::HelpMarker(
-        "If the target has less than the specified amount of health left (in seconds) and you move "
-        "off the target, it will be removed and you will get partial points. The kill sound is "
-        "played when this threshold is passed.");
+        "当剩余生命低于指定阈值（以秒计）时，会播放击破音效。"
+        "此后移开准星，目标即被移除，"
+        "并按已造成的伤害计分。");
 
-    ImGui::InputBool("No partial kills", PROTO_BOOL_FIELD(ShotType, &s, no_partial_kills));
+    ImGui::InputBool("仅完整击破计分", PROTO_BOOL_FIELD(ShotType, &s, no_partial_kills));
   }
 }
 
@@ -734,7 +731,7 @@ void DrawScenarioTypeTabs(ScenarioDef& def, Application* app) {
     }
   }
   if (scenario_type == ScenarioDef::kCenteringDef) {
-    if (ImGui::BeginTabItem("Centering")) {
+    if (ImGui::BeginTabItem("定线跟踪")) {
       ImGui::BeginChild("CenteringContent");
       DrawCenteringEditor(*def.mutable_centering_def());
       ImGui::EndChild();
@@ -742,7 +739,7 @@ void DrawScenarioTypeTabs(ScenarioDef& def, Application* app) {
     }
   }
   if (scenario_type == ScenarioDef::kAngleStrafeDef) {
-    if (ImGui::BeginTabItem("Angle strafe")) {
+    if (ImGui::BeginTabItem("斜向变向")) {
       ImGui::BeginChild("StrafeContent");
       ImGui::Spacing();
       DrawAngleStrafeEditor(*def.mutable_angle_strafe_def());
@@ -753,7 +750,7 @@ void DrawScenarioTypeTabs(ScenarioDef& def, Application* app) {
   }
   if (scenario_type == ScenarioDef::kBounceDef) {
     auto* d = def.mutable_bounce_def();
-    if (ImGui::BeginTabItem("Bounce")) {
+    if (ImGui::BeginTabItem("弹跳")) {
       ImGui::BeginChild("BounceContent");
       ImGui::Spacing();
       DrawBounceEditor(*d);
@@ -769,7 +766,7 @@ void DrawScenarioTypeTabs(ScenarioDef& def, Application* app) {
     }
   }
   if (scenario_type == ScenarioDef::kLinearDef) {
-    if (ImGui::BeginTabItem("Linear")) {
+    if (ImGui::BeginTabItem("直线")) {
       ImGui::BeginChild("LinearContent");
       ImGui::Spacing();
       DrawLinearEditor(*def.mutable_linear_def());
@@ -778,7 +775,7 @@ void DrawScenarioTypeTabs(ScenarioDef& def, Application* app) {
     }
   }
   if (scenario_type == ScenarioDef::kBarrelDef) {
-    if (ImGui::BeginTabItem("Barrel")) {
+    if (ImGui::BeginTabItem("桶形")) {
       ImGui::BeginChild("BarrelContent");
       ImGui::Spacing();
       DrawBarrelEditor(def);
@@ -787,7 +784,7 @@ void DrawScenarioTypeTabs(ScenarioDef& def, Application* app) {
     }
   }
   if (scenario_type == ScenarioDef::kWallArcDef) {
-    if (ImGui::BeginTabItem("Arc")) {
+    if (ImGui::BeginTabItem("弧线")) {
       ImGui::BeginChild("WallArcContent");
       ImGui::Spacing();
       DrawWallArcEditor(*def.mutable_wall_arc_def());
@@ -796,7 +793,7 @@ void DrawScenarioTypeTabs(ScenarioDef& def, Application* app) {
     }
   }
   if (scenario_type == ScenarioDef::kWallWanderDef) {
-    if (ImGui::BeginTabItem("Wander")) {
+    if (ImGui::BeginTabItem("游走")) {
       ImGui::BeginChild("WallWanderContent");
       ImGui::Spacing();
       DrawWallWanderEditor(*def.mutable_wall_wander_def());
@@ -805,7 +802,7 @@ void DrawScenarioTypeTabs(ScenarioDef& def, Application* app) {
     }
   }
   if (scenario_type == ScenarioDef::kCircleDef) {
-    if (ImGui::BeginTabItem("Circle")) {
+    if (ImGui::BeginTabItem("圆形")) {
       ImGui::BeginChild("CircleContent");
       ImGui::Spacing();
       DrawCircleEditor(*def.mutable_circle_def());
@@ -814,7 +811,7 @@ void DrawScenarioTypeTabs(ScenarioDef& def, Application* app) {
     }
   }
   if (scenario_type == ScenarioDef::kSineDef) {
-    if (ImGui::BeginTabItem("Sine")) {
+    if (ImGui::BeginTabItem("正弦")) {
       ImGui::BeginChild("SineContent");
       ImGui::Spacing();
       DrawSineEditor(*def.mutable_sine_def());
@@ -845,9 +842,9 @@ void DrawReferenceEditor(ScenarioDef& def,
 
   ReferenceScenarioDef& r = *def.mutable_reference_def();
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Scenario");
+  ImGui::Text("场景");
   ImGui::SameLine();
-  ImGui::HelpMarker("The name of the scenario to reference");
+  ImGui::HelpMarker("要引用的场景名称");
   ImGui::SameLine();
 
   if (app != nullptr) {
@@ -864,7 +861,7 @@ void DrawReferenceEditor(ScenarioDef& def,
         opts.scenario_name = r.scenario_name();
         app->PushNextScreen(CreateScenarioEditorScreen(opts));
       }
-      ImGui::HelpTooltip("Go to the referenced scenario. All current edits will be lost.");
+      ImGui::HelpTooltip("转到引用的场景。当前编辑内容将丢失。");
     }
   } else {
     ImGui::InputText("##ScenarioReference", r.mutable_scenario_name());
@@ -872,7 +869,7 @@ void DrawReferenceEditor(ScenarioDef& def,
 
   ImGui::SpacedSeparator();
 
-  ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("Number of targets")
+  ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("目标数量")
                       .set_is_optional()
                       .set_default(3)
                       .set_min(1)
@@ -880,7 +877,7 @@ void DrawReferenceEditor(ScenarioDef& def,
                       .set_width(char_x * 12),
                   PROTO_INT_FIELD(ReferenceScenarioDef, &r, num_targets));
 
-  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Target radius")
+  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("目标半径")
                         .set_is_optional()
                         .set_default(2)
                         .set_min(0.01)
@@ -889,12 +886,12 @@ void DrawReferenceEditor(ScenarioDef& def,
                     PROTO_FLOAT_FIELD(ReferenceScenarioDef, &r, explicit_target_radius));
   ImGui::SameLine();
   ImGui::HelpMarker(
-      "Provide an explicit radius for the target. Useful for providing a stable size for a base "
-      "level.");
+      "指定目标半径，可为基础等级"
+      "设定固定的目标大小。");
 
   if (app != nullptr) {
     bool has_room = r.has_room();
-    ImGui::InputBool("Change room", CreateBoolField(&has_room));
+    ImGui::InputBool("更改房间", CreateBoolField(&has_room));
     if (has_room) {
       if (!r.has_room()) {
         // Initialize room
@@ -906,7 +903,7 @@ void DrawReferenceEditor(ScenarioDef& def,
         }
       }
       ImGui::SameLine();
-      if (ImGui::Button(std::format("{} Room", icons::kEdit))) {
+      if (ImGui::Button(std::format("{} 房间", icons::kEdit))) {
         *editing_room = true;
       }
     } else {
@@ -914,7 +911,7 @@ void DrawReferenceEditor(ScenarioDef& def,
     }
   }
 
-  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Horizontal FOV")
+  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("水平视野")
                         .set_is_optional()
                         .set_step(1, 5)
                         .set_min(1)
@@ -925,7 +922,7 @@ void DrawReferenceEditor(ScenarioDef& def,
   ImGui::SpacedSeparator();
 
   if (app != nullptr) {
-    if (ImGui::Button("Bake")) {
+    if (ImGui::Button("应用")) {
       auto parent = app->scenario_manager().GetEvaluatedScenarioDef(r.scenario_name());
       if (parent) {
         ScenarioDef baked_def = *parent;
@@ -933,11 +930,11 @@ void DrawReferenceEditor(ScenarioDef& def,
         def = ApplyScenarioOverrides(baked_def);
       } else {
         *error_message_out =
-            std::format("Referenced scenario \"{}\" is invalid.", r.scenario_name());
+            std::format("引用的场景“{}”无效。", r.scenario_name());
       }
     }
     ImGui::SameLine();
-    ImGui::HelpMarker("Expand and remove the reference. Will now be an equivalent normal scenario");
+    ImGui::HelpMarker("展开并解除引用，转换为具有相同设置的普通场景。");
   }
 }
 

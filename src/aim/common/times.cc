@@ -169,32 +169,31 @@ std::string GetHowLongAgoStringFromEpochMicros(i64 start, i64 end) {
     int months = std::chrono::duration_cast<std::chrono::months>(duration).count();
     if (months >= 12) {
       std::string year_str = MaybeIntToString(months / 12.0f, 1);
-      return year_str == "1" ? "1 year ago" : std::format("{} years ago", year_str);
+      return std::format("{} 年前", year_str);
     }
-    return months == 1 ? std::format("{} month ago", months) : std::format("{} months ago", months);
+    return std::format("{} 个月前", months);
   }
 
   if (weeks > 0) {
-    return weeks == 1 ? std::format("{} week ago", weeks) : std::format("{} weeks ago", weeks);
+    return std::format("{} 周前", weeks);
   }
 
   int days = std::chrono::duration_cast<std::chrono::days>(duration).count();
   if (days > 0) {
-    return days == 1 ? std::format("{} day ago", days) : std::format("{} days ago", days);
+    return std::format("{} 天前", days);
   }
 
   int hours = std::chrono::duration_cast<std::chrono::hours>(duration).count();
   if (hours > 0) {
-    return hours == 1 ? std::format("{} hour ago", hours) : std::format("{} hours ago", hours);
+    return std::format("{} 小时前", hours);
   }
 
   int minutes = std::chrono::duration_cast<std::chrono::minutes>(duration).count();
   if (minutes > 0) {
-    return minutes == 1 ? std::format("{} minute ago", minutes)
-                        : std::format("{} minutes ago", minutes);
+    return std::format("{} 分钟前", minutes);
   }
 
-  return "Just now";
+  return "刚刚";
 }
 
 std::optional<i64> ParseTimestampStringAsMicros(const std::string& timestamp) {

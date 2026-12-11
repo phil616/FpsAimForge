@@ -40,7 +40,7 @@ void AddBundlesFromDirectory(
       if (IsValidBundleName(bundle_name)) {
         (*bundle_path_map)[bundle_name] = path;
       } else {
-        error_messages->push_back(std::format("Invalid bundle name \"{}\"", bundle_name));
+        error_messages->push_back(std::format("资源包名称“{}”无效", bundle_name));
       }
     }
     if (filename.ends_with(kBundlePackFileNameSuffix)) {
@@ -48,7 +48,7 @@ void AddBundlesFromDirectory(
       if (IsValidBundlePackName(bundle_pack_name)) {
         (*bundle_pack_path_map)[bundle_pack_name] = path;
       } else {
-        error_messages->push_back(std::format("Invalid bundle pack name \"{}\"", bundle_pack_name));
+        error_messages->push_back(std::format("合集名称“{}”无效", bundle_pack_name));
       }
     }
   }
@@ -183,7 +183,7 @@ class BundleManagerImpl : public BundleManager {
         Logger::get()->warn("Skipping invalid bundle name in bundles.json: \"{}\"",
                             bundle_info.bundle_name());
         error_messages.push_back(
-            std::format("Invalid bundle name \"{}\"", bundle_info.bundle_name()));
+            std::format("资源包名称“{}”无效", bundle_info.bundle_name()));
         continue;
       }
       bundle_info_map_[bundle_info.bundle_name()] = bundle_info;
@@ -196,7 +196,7 @@ class BundleManagerImpl : public BundleManager {
         Logger::get()->warn("Skipping invalid bundle pack name in bundles.json: \"{}\"",
                             bundle_pack_info.bundle_pack_name());
         error_messages.push_back(
-            std::format("Invalid bundle pack name \"{}\"", bundle_pack_info.bundle_pack_name()));
+            std::format("合集名称“{}”无效", bundle_pack_info.bundle_pack_name()));
         continue;
       }
       bundle_pack_info_map_[bundle_pack_info.bundle_pack_name()] = bundle_pack_info;
@@ -247,7 +247,7 @@ class BundleManagerImpl : public BundleManager {
         bundle_map[bundle_name] = bundle_file;
         loaded_bundle_details_map_[bundle_name].loaded_from_file = true;
       } else {
-        error_messages.push_back(std::format("Unable to parse bundle \"{}\"", bundle_name));
+        error_messages.push_back(std::format("无法解析资源包“{}”", bundle_name));
       }
     }
 

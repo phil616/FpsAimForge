@@ -20,8 +20,8 @@ namespace aim {
 namespace {
 
 const float kBackgroundAlpha = 0.6;
-constexpr const char* kSolidColorItem = "Solid color";
-constexpr const char* kTextureItem = "Texture";
+constexpr const char* kSolidColorItem = "纯色";
+constexpr const char* kTextureItem = "纹理";
 
 Room GetDefaultRoom() {
   Room r;
@@ -82,22 +82,22 @@ class ThemeEditor {
     float char_x = ImGui::GetDefaultCharSizeX();
     ImGui::IdGuard cid("CurrentThemeEditor");
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Theme");
+    ImGui::Text("主题");
     ImGui::SameLine();
     ImGui::SetNextItemWidth(char_x * 20);
     ImGui::InputText("##NameInput", &current_theme_name_);
 
     bool is_reference = current_theme_.has_reference();
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Reference");
+    ImGui::Text("引用");
     ImGui::SameLine();
     ImGui::Checkbox("##ReferenceCheck", &is_reference);
     ImGui::SameLine();
     // TODO: Improve help text to be more clear
     ImGui::HelpMarker(
-        "Use settings from another theme. Useful when you using per scenario theme settings and "
-        "you want to create a \"Default Static\" theme which you can change and have all static "
-        "scenarios use the new theme.");
+        "使用另一主题的设置。例如，按场景保存主题时，可以创建一个"
+        "“默认静态”主题供所有静态场景引用。以后修改这个主题，"
+        "所有引用它的场景都会随之更新。");
 
     ImGui::SpacedSeparator();
 
@@ -116,38 +116,38 @@ class ThemeEditor {
       current_theme_.clear_reference();
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Targets");
+      ImGui::Text("目标");
       ImGui::Indent();
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Color");
+      ImGui::Text("颜色");
       ImGui::SameLine();
       DrawStoredColorEditor("TargetColor", current_theme_.mutable_target_color());
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Ghost color");
+      ImGui::Text("虚化目标颜色");
       ImGui::SameLine();
       DrawStoredColorEditor("GhostTargetColor", current_theme_.mutable_ghost_target_color());
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Center color");
+      ImGui::Text("中心颜色");
       ImGui::SameLine();
       DrawOptionalStoredColorEditor(
           "CenterTargetColor",
           PROTO_PTR_FIELD(StoredColor, Theme, &current_theme_, center_target_color));
 
-      ImGui::InputBool(ImGui::InputBoolParams::WithLabelAsId("Disable shadows"),
+      ImGui::InputBool(ImGui::InputBoolParams::WithLabelAsId("禁用阴影"),
                        PROTO_BOOL_FIELD(Theme, &current_theme_, disable_shadows));
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Shadow color");
+      ImGui::Text("阴影颜色");
       ImGui::SameLine();
       DrawOptionalStoredColorEditor(
           "ShadowTargetColor", PROTO_PTR_FIELD(StoredColor, Theme, &current_theme_, shadow_color));
-      ImGui::InputFloat(GetDefaultAlphaParams("Shadow alpha").set_default(0.3),
+      ImGui::InputFloat(GetDefaultAlphaParams("阴影不透明度").set_default(0.3),
                         PROTO_FLOAT_FIELD(Theme, &current_theme_, shadow_alpha));
-      ImGui::InputBool(ImGui::InputBoolParams::WithLabelAsId("Force floor shadows"),
+      ImGui::InputBool(ImGui::InputBoolParams::WithLabelAsId("强制显示地面阴影"),
                        PROTO_BOOL_FIELD(Theme, &current_theme_, force_floor_shadows));
-      ImGui::InputBool(ImGui::InputBoolParams::WithLabelAsId("Force roof shadows"),
+      ImGui::InputBool(ImGui::InputBoolParams::WithLabelAsId("强制显示顶面阴影"),
                        PROTO_BOOL_FIELD(Theme, &current_theme_, force_roof_shadows));
 
       ImGui::Unindent();
@@ -155,16 +155,16 @@ class ThemeEditor {
       ImGui::SpacedSeparator();
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Crosshair");
+      ImGui::Text("准星");
       ImGui::Indent();
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Color");
+      ImGui::Text("颜色");
       ImGui::SameLine();
       DrawStoredColorEditor("CrosshairColor", current_theme_.mutable_crosshair()->mutable_color());
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Outline color");
+      ImGui::Text("描边颜色");
       ImGui::SameLine();
       DrawStoredColorEditor("OutlineCrosshairColor",
                             current_theme_.mutable_crosshair()->mutable_outline_color());
@@ -174,36 +174,36 @@ class ThemeEditor {
       ImGui::SpacedSeparator();
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Health bar");
+      ImGui::Text("血条");
       HealthBarAppearance& health_bar = *current_theme_.mutable_health_bar();
       ImGui::Indent();
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Health color");
+      ImGui::Text("血条颜色");
       ImGui::SameLine();
       DrawStoredColorEditor("HealthColor", health_bar.mutable_health_color());
 
-      ImGui::InputFloat(GetDefaultAlphaParams("Health alpha").set_default(0.8),
+      ImGui::InputFloat(GetDefaultAlphaParams("血条不透明度").set_default(0.8),
                         PROTO_FLOAT_FIELD(HealthBarAppearance, &health_bar, health_alpha));
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Background color");
+      ImGui::Text("背景颜色");
       ImGui::SameLine();
       DrawStoredColorEditor("HealthBackgroundColor", health_bar.mutable_background_color());
 
-      ImGui::InputFloat(GetDefaultAlphaParams("Background alpha").set_default(0.8),
+      ImGui::InputFloat(GetDefaultAlphaParams("背景不透明度").set_default(0.8),
                         PROTO_FLOAT_FIELD(HealthBarAppearance, &health_bar, background_alpha));
       ImGui::Unindent();
 
       ImGui::SpacedSeparator();
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Walls");
+      ImGui::Text("墙面");
       ImGui::Indent();
 
       if (current_theme_.front_appearance().has_texture()) {
         ImGui::AlignTextToFramePadding();
-        ImGui::Text("Use same texture on all walls");
+        ImGui::Text("所有墙面使用同一纹理");
         ImGui::SameLine();
         ImGui::Checkbox("##SameTextureCheck", &share_texture_and_scale_);
       } else {
@@ -211,10 +211,10 @@ class ThemeEditor {
       }
 
       DrawWallAppearanceEditor(
-          "Front", current_theme_.mutable_front_appearance(), /*is_front=*/true);
-      DrawWallAppearanceEditor("Sides", current_theme_.mutable_side_appearance());
-      DrawWallAppearanceEditor("Floor", current_theme_.mutable_floor_appearance());
-      DrawWallAppearanceEditor("Roof", current_theme_.mutable_roof_appearance());
+          "正面", current_theme_.mutable_front_appearance(), /*is_front=*/true);
+      DrawWallAppearanceEditor("边数", current_theme_.mutable_side_appearance());
+      DrawWallAppearanceEditor("地面", current_theme_.mutable_floor_appearance());
+      DrawWallAppearanceEditor("顶面", current_theme_.mutable_roof_appearance());
 
       if (share_texture_and_scale_) {
         const WallAppearance& front = current_theme_.front_appearance();
@@ -250,11 +250,11 @@ class ThemeEditor {
   bool Save(std::string* error_message) {
     absl::StripAsciiWhitespace(&current_theme_name_);
     if (current_theme_name_.empty()) {
-      *error_message = "Missing name";
+      *error_message = "请输入名称";
       return false;
     }
     if (!IsSafeFileName(current_theme_name_)) {
-      *error_message = "Invalid theme name";
+      *error_message = "主题名称无效";
       return false;
     }
     bool theme_exists = app_.settings_manager().ThemeExists(current_theme_name_);
@@ -262,7 +262,7 @@ class ThemeEditor {
     bool is_rename = !is_new_theme && current_theme_name_ != original_theme_name_;
     if (is_new_theme || is_rename) {
       if (theme_exists) {
-        *error_message = std::format("Theme \"{}\" already exists", current_theme_name_);
+        *error_message = std::format("主题“{}”已存在", current_theme_name_);
         return false;
       }
     }
@@ -272,7 +272,7 @@ class ThemeEditor {
     }
 
     if (!app_.settings_manager().SaveTheme(current_theme_name_, current_theme_)) {
-      *error_message = std::format("Unable to save theme \"{}\"", current_theme_name_);
+      *error_message = std::format("无法保存主题“{}”", current_theme_name_);
       return false;
     }
     return true;
@@ -312,7 +312,7 @@ class ThemeEditor {
 
     if (selected_type == kSolidColorItem) {
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Color");
+      ImGui::Text("颜色");
       ImGui::SameLine();
       ImGui::InputStoredColor("##Color", appearance->mutable_color(), char_x);
     }
@@ -322,7 +322,7 @@ class ThemeEditor {
         ImGui::SimpleDropdown(
             "TextureNameDropdown", texture->mutable_texture_name(), texture_names_, char_x * 20);
 
-        ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Scale")
+        ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("缩放")
                               .set_step(0.05, 0.2)
                               .set_is_optional()
                               .set_min(0.05)
@@ -333,7 +333,7 @@ class ThemeEditor {
     }
 
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Mix percent");
+    ImGui::Text("混合比例");
     ImGui::SameLine();
     ImGui::SetNextItemWidth(char_x * 9);
     float mix_percent = appearance->mix_percent();
@@ -341,7 +341,7 @@ class ThemeEditor {
     if (mix_percent > 0) {
       appearance->set_mix_percent(mix_percent);
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Mix color");
+      ImGui::Text("混合颜色");
       ImGui::SameLine();
       DrawStoredColorEditor("MixColor", appearance->mutable_mix_color());
     } else {
@@ -403,8 +403,8 @@ class ThemeEditorScreen : public UiScreen {
     ImGui::SetNextWindowSize(ImVec2(width, -1));
     ImGui::Begin("TopBar", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove);
 
-    if (ImGui::Button(std::format("{} Save", icons::kSave))) {
-      std::string error_message = "Could not save theme";
+    if (ImGui::Button(std::format("{} 保存", icons::kSave))) {
+      std::string error_message = "无法保存主题";
       if (theme_editor_->Save(&error_message)) {
         LoadThemeList();
         BackToThemeList();
@@ -413,7 +413,7 @@ class ThemeEditorScreen : public UiScreen {
       }
     }
     ImGui::SameLine();
-    if (ImGui::Button(std::format("{} Back", icons::kArrowBack))) {
+    if (ImGui::Button(std::format("{} 返回", icons::kArrowBack))) {
       BackToThemeList();
     }
 
@@ -439,7 +439,7 @@ class ThemeEditorScreen : public UiScreen {
     if (!theme_editor_) {
       BeginMainWindow("ThemeList");
       notification_popup_.Draw();
-      auto to_delete = delete_confirmation_dialog_.Draw("Delete");
+      auto to_delete = delete_confirmation_dialog_.Draw("删除");
       if (to_delete) {
         app_.settings_manager().DeleteTheme(*to_delete);
         LoadThemeList();
@@ -491,23 +491,23 @@ class ThemeEditorScreen : public UiScreen {
   void DrawThemeListEditor() {
     ImGui::IdGuard cid("ThemeListEditor");
     ImGui::LoopId loop_id;
-    if (ImGui::Button(std::format("{} Back", icons::kArrowBack))) {
+    if (ImGui::Button(std::format("{} 返回", icons::kArrowBack))) {
       PopSelf();
     }
     ImGui::SpacedSeparator();
-    if (ImGui::Button(std::format("{} Theme", icons::kAdd))) {
+    if (ImGui::Button(std::format("{} 主题", icons::kAdd))) {
       OpenNewTheme();
     }
     ImGui::SpacedSeparator();
     ImGui::BeginChild("ThemesListContent");
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Themes");
+    ImGui::Text("主题");
     ImGui::SameLine();
     auto folder = app_.file_system().GetUserDataPath("resources/themes");
     if (ImGui::Button(icons::kOpenInNew)) {
       OpenFolderInExplorer(folder);
     }
-    ImGui::HelpTooltip(std::format("Open \"{}\"", folder.string()));
+    ImGui::HelpTooltip(std::format("打开“{}”", folder.string()));
     ImGui::Indent();
     ImGui::Spacing();
     for (const std::string& name : theme_names_) {
@@ -517,14 +517,14 @@ class ThemeEditorScreen : public UiScreen {
       }
       const char* popup_id = "ThemeItemMenu";
       if (ImGui::BeginPopupContextItem(popup_id)) {
-        if (ImGui::Selectable("Copy")) {
+        if (ImGui::Selectable("复制")) {
           OpenThemeCopy(name);
         }
-        if (ImGui::Selectable("Edit")) {
+        if (ImGui::Selectable("编辑")) {
           OpenExistingTheme(name);
         }
-        if (ImGui::Selectable("Delete")) {
-          delete_confirmation_dialog_.NotifyOpen(std::format("Delete \"{}\"?", name), name);
+        if (ImGui::Selectable("删除")) {
+          delete_confirmation_dialog_.NotifyOpen(std::format("删除“{}”？", name), name);
         }
         ImGui::EndPopup();
       }
@@ -545,14 +545,14 @@ class ThemeEditorScreen : public UiScreen {
   }
 
   void OpenThemeCopy(const std::string& name) {
-    std::string new_name = MakeUniqueName(name + " Copy", theme_names_);
+    std::string new_name = MakeUniqueName(name + " 复制", theme_names_);
     Theme current_theme = app_.settings_manager().GetThemeNoReferenceFollow(name);
     theme_editor_ =
         std::make_unique<ThemeEditor>(new_name, current_theme, theme_names_, texture_names_, app_);
   }
 
   void OpenNewTheme() {
-    std::string name = MakeUniqueName("New theme", theme_names_);
+    std::string name = MakeUniqueName("新主题", theme_names_);
     Theme current_theme = app_.settings_manager().GetThemeNoReferenceFollow(name);
     theme_editor_ =
         std::make_unique<ThemeEditor>(name, current_theme, theme_names_, texture_names_, app_);

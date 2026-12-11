@@ -20,8 +20,8 @@ enum class PlaylistType {
 };
 
 const std::vector<std::pair<PlaylistType, std::string>> kPlaylistTypes{
-    {PlaylistType::DEFAULT, "Default"},
-    {PlaylistType::LEVELS, "Levels"},
+    {PlaylistType::DEFAULT, "默认"},
+    {PlaylistType::LEVELS, "等级"},
 };
 
 BaseEditorOptions GetBaseOptions(const PlaylistEditorOptions& opts) {
@@ -47,7 +47,7 @@ class PlaylistEditorScreen : public BaseEditorScreen {
     }
 
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Type");
+    ImGui::Text("类型");
     ImGui::SameLine();
     PlaylistType type =
         updated_playlist_.has_levels() ? PlaylistType::LEVELS : PlaylistType::DEFAULT;
@@ -65,7 +65,7 @@ class PlaylistEditorScreen : public BaseEditorScreen {
     ImGui::SpacedSeparator();
 
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Description");
+    ImGui::Text("说明");
     ImGui::SameLine();
 
     if (ImGui::Button(icons::kEdit)) {
@@ -100,7 +100,7 @@ class PlaylistEditorScreen : public BaseEditorScreen {
 
     ImGui::IdGuard cid("LevelsEditor");
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Base scenario");
+    ImGui::Text("基础场景");
     ImGui::SameLine();
     ImGui::InputText("###BaseScenarioInput", levels.mutable_base_scenario());
     if (levels.base_scenario().size() > 0) {
@@ -117,13 +117,13 @@ class PlaylistEditorScreen : public BaseEditorScreen {
 
     ImGui::Separator();
 
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Max level")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("最高等级")
                           .set_step(1, 2)
                           .set_min(2)
                           .set_default(40)
                           .set_width(char_x_ * 10),
                       PROTO_FLOAT_FIELD(LevelsPlaylistDef, &levels, max_level));
-    ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("Plays per level")
+    ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("每级训练次数")
                         .set_step(1, 2)
                         .set_min(1)
                         .set_default(1)
@@ -132,13 +132,13 @@ class PlaylistEditorScreen : public BaseEditorScreen {
 
     ImGui::Separator();
 
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Min level")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("最低等级")
                           .set_is_optional()
                           .set_step(1, 2)
                           .set_default(1)
                           .set_width(char_x_ * 10),
                       PROTO_FLOAT_FIELD(LevelsPlaylistDef, &levels, min_level));
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Step")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("步长")
                           .set_step(0.5, 2)
                           .set_default(1)
                           .set_is_optional()
@@ -147,7 +147,7 @@ class PlaylistEditorScreen : public BaseEditorScreen {
 
     ImGui::Separator();
 
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Target score override")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("覆盖目标分数")
                           .set_is_optional()
                           .set_min(0.1)
                           .set_step(0.1, 2)
@@ -176,7 +176,7 @@ class PlaylistEditorScreen : public BaseEditorScreen {
       if (ImGui::Button(icons::kAdd)) {
         updated_playlist_.add_items()->set_num_plays(1);
       }
-      ImGui::HelpTooltip("Add a new playlist item");
+      ImGui::HelpTooltip("添加训练列表条目");
       ImGui::EndChild();
 
       ImGui::TableNextColumn();
@@ -197,8 +197,8 @@ class PlaylistEditorScreen : public BaseEditorScreen {
     float count_width = char_x_ * 8;
     float menu_width = ImGui::GetIconButtonWidth(icons::kMoreVert);
     ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, drag_width);
-    ImGui::TableSetupColumn("Scenario", ImGuiTableColumnFlags_WidthStretch);
-    ImGui::TableSetupColumn("Play count", ImGuiTableColumnFlags_WidthFixed, count_width);
+    ImGui::TableSetupColumn("场景", ImGuiTableColumnFlags_WidthStretch);
+    ImGui::TableSetupColumn("训练次数", ImGuiTableColumnFlags_WidthFixed, count_width);
     ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, menu_width);
 
     std::vector<PlaylistItem> add_scenarios;
@@ -225,14 +225,14 @@ class PlaylistEditorScreen : public BaseEditorScreen {
       const char* item_menu = "PlaylistItemMenu";
       if (ImGui::BeginPopupContextItem(item_menu)) {
         list_updater.DrawCopyMenuItem(i);
-        if (ImGui::Selectable(std::format("{} Select variation", icons::kTune))) {
+        if (ImGui::Selectable(std::format("{} 选择变体", icons::kTune))) {
           editing_variation_i_ = i;
           select_variation_dialog_.NotifyOpen(item.scenario());
         }
         list_updater.DrawMoveMenuItems(i);
 
         if (info.cm_per_360) {
-          if (ImGui::Selectable(std::format("{} Add cm/360 variations", icons::kAdd))) {
+          if (ImGui::Selectable(std::format("{} 添加 cm/360 灵敏度变体", icons::kAdd))) {
             float step = 5;
             if (last_cm_per_360) {
               step = *info.cm_per_360 - *last_cm_per_360;
@@ -281,7 +281,7 @@ class PlaylistEditorScreen : public BaseEditorScreen {
   }
 
   void DrawAddScenarioInput() {
-    ImGui::Text("Add scenario");
+    ImGui::Text("添加场景");
     ImGui::SameLine();
     ImGui::SetNextItemWidth(char_x_ * 24);
     ImGui::InputText("###AddScenarioInput", &scenario_search_text_);

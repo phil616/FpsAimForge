@@ -17,14 +17,14 @@ bool CopyPlaylistDialog::Draw(Application& app) {
   bool show_popup = source_.has_value();
   if (show_popup) {
     if (ImGui::BeginDefaultPopupModal(id_.c_str(), &show_popup)) {
-      ImGui::TextFmt("Copy \"{}\" to", source_->name);
+      ImGui::TextFmt("将“{}”复制到", source_->name);
       ImGui::SimpleDropdown("BundlePicker", new_name_.mutable_bundle_name(), bundle_names_);
       ImGui::SameLine();
       ImGui::InputText("##RelativeNameInput", new_name_.mutable_relative_name());
 
       ImGui::Indent();
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Make new copies of all scenarios");
+      ImGui::Text("为所有场景创建副本");
       ImGui::SameLine();
       ImGui::Checkbox("##DeepCopy", &deep_copy_);
 
@@ -32,36 +32,36 @@ bool CopyPlaylistDialog::Draw(Application& app) {
         ImGui::Indent();
 
         ImGui::AlignTextToFramePadding();
-        ImGui::Text("As references");
+        ImGui::Text("创建引用");
         ImGui::SameLine();
         ImGui::Checkbox("##AsReferences", &as_references_);
         ImGui::SameLine();
         ImGui::HelpMarker(
-            "Versions in new playlist will have a different name (stats, settings, ..), but will "
-            "change when the underlying scenario changes.");
+            "新列表中的场景有独立的名称、成绩和设置，"
+            "原场景变更时也会随之更新。");
 
         ImGui::AlignTextToFramePadding();
-        ImGui::Text("Add name prefix*");
+        ImGui::Text("添加名称前缀*");
         ImGui::SameLine();
         ImGui::InputText("##AddPrefix", &add_prefix_);
         ImGui::SameLine();
         ImGui::HelpMarker(
-            "Adds the following prefix to all newly created scenario names after the bundle "
-            "name");
+            "在每个新场景名称中的资源包名称后"
+            "插入此前缀。");
 
         ImGui::AlignTextToFramePadding();
-        ImGui::Text("Remove name prefix");
+        ImGui::Text("移除名称前缀");
         ImGui::SameLine();
         ImGui::InputText("##RemovePrefix", &remove_prefix_);
         ImGui::SameLine();
-        ImGui::HelpMarker("Strips the following prefix from the name of scenarios being copied");
+        ImGui::HelpMarker("从待复制场景的名称中移除此前缀");
 
         ImGui::Unindent();
       }
 
       ImGui::Unindent();
       ImGui::Spacing();
-      if (ImGui::Button("Copy")) {
+      if (ImGui::Button("复制")) {
         // Do copy
         CopyPlaylistOptions opts;
         opts.add_prefix = add_prefix_;
@@ -82,7 +82,7 @@ bool CopyPlaylistDialog::Draw(Application& app) {
         source_ = {};
       }
       ImGui::SameLine();
-      if (ImGui::Button("Cancel")) {
+      if (ImGui::Button("取消")) {
         source_ = {};
         ImGui::CloseCurrentPopup();
       }
@@ -98,7 +98,7 @@ bool CopyPlaylistDialog::Draw(Application& app) {
     if (app.bundle_manager().IsBundleReadonly(new_name_.bundle_name())) {
       *new_name_.mutable_bundle_name() = app.bundle_manager().GetDefaultWritableBundleName();
     }
-    *new_name_.mutable_relative_name() += " Copy";
+    *new_name_.mutable_relative_name() += " 复制";
   }
   return did_copy;
 }

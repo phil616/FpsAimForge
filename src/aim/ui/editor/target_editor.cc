@@ -29,7 +29,7 @@ const std::unordered_set<ScenarioDef::TypeCase> kAccelerationDisabledScenarioTyp
 };
 
 void DrawTargetProfile(float char_x, ScenarioDef& def, TargetProfile* profile) {
-  ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("Radius")
+  ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("半径")
                                 .set_step(0.05, 0.5)
                                 .set_min(0.01)
                                 .set_default(2)
@@ -40,7 +40,7 @@ void DrawTargetProfile(float char_x, ScenarioDef& def, TargetProfile* profile) {
     profile->clear_speed();
     profile->clear_acceleration();
   } else {
-    ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("Speed")
+    ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("速度")
                                   .set_step(1, 10)
                                   .set_min(0.1)
                                   .set_default(100)
@@ -51,7 +51,7 @@ void DrawTargetProfile(float char_x, ScenarioDef& def, TargetProfile* profile) {
     if (kAccelerationDisabledScenarioTypes.contains(def.type_case())) {
       profile->clear_acceleration();
     } else {
-      ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("Acceleration")
+      ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("加速度")
                                     .set_step(5, 50)
                                     .set_min(1)
                                     .set_default(200)
@@ -62,12 +62,12 @@ void DrawTargetProfile(float char_x, ScenarioDef& def, TargetProfile* profile) {
   }
 
   bool use_pill = profile->has_pill();
-  ImGui::InputBool("Use pill shape", CreateBoolField(&use_pill));
+  ImGui::InputBool("使用胶囊形目标", CreateBoolField(&use_pill));
   ImGui::SameLine();
-  ImGui::HelpMarker("Switch from sphere target to a pill (capsule) shaped target.");
+  ImGui::HelpMarker("将球形目标改为胶囊形。");
   if (use_pill) {
     ImGui::Indent();
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Height")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("高度")
                           .set_default(20)
                           .set_min(0.1)
                           .set_width(char_x * 12)
@@ -79,21 +79,21 @@ void DrawTargetProfile(float char_x, ScenarioDef& def, TargetProfile* profile) {
   }
 
   bool has_growth = profile->target_radius_growth_time_seconds() > 0;
-  ImGui::InputBool("Pulse", CreateBoolField(&has_growth));
+  ImGui::InputBool("脉冲", CreateBoolField(&has_growth));
   ImGui::SameLine();
   ImGui::HelpMarker(
-      "Target will grow to a certain size over some duration. If it is not killed by "
-      "then, it will be removed.");
+      "目标会在指定时间内逐渐变为设定大小。"
+      "届时仍未被击破的目标将被移除。");
   if (has_growth) {
     ImGui::Indent();
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Time seconds")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("时长（秒）")
                           .set_default(2)
                           .set_width(char_x * 10)
                           .set_step(0.1, 0.5)
                           .set_min(0.1),
                       PROTO_FLOAT_FIELD(TargetProfile, profile, target_radius_growth_time_seconds));
 
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Final radius")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("最终半径")
                           .set_default(3)
                           .set_width(char_x * 10)
                           .set_step(0.1, 0.5)
@@ -101,7 +101,7 @@ void DrawTargetProfile(float char_x, ScenarioDef& def, TargetProfile* profile) {
                       PROTO_FLOAT_FIELD(TargetProfile, profile, target_radius_growth_size));
 
     ImGui::InputFloat(
-        ImGui::InputFloatParams::WithLabelAsId("Time at final size")
+        ImGui::InputFloatParams::WithLabelAsId("最终大小保持时间")
             .set_step(0.1, 0.5)
             .set_min(0)
             .set_default(0)
@@ -110,11 +110,11 @@ void DrawTargetProfile(float char_x, ScenarioDef& def, TargetProfile* profile) {
         PROTO_FLOAT_FIELD(TargetProfile, profile, target_radius_growth_final_size_time_seconds));
     ImGui::SameLine();
     ImGui::HelpMarker(
-        "Time target will stay at final size before being removed. Defaults to 0. i.e. remove "
-        "immediately upon reaching final size. This time is in addition to the pulse time.");
+        "目标达到最终大小后额外保留的时间，不计入脉冲时长。"
+        "默认为 0，即达到最终大小后立即移除。");
 
     ImGui::InputFloat(
-        ImGui::InputFloatParams::WithLabelAsId("Acceleration factor")
+        ImGui::InputFloatParams::WithLabelAsId("加速系数")
             .set_step(0.05, 0.1)
             .set_min(0)
             .set_max(1)
@@ -124,12 +124,12 @@ void DrawTargetProfile(float char_x, ScenarioDef& def, TargetProfile* profile) {
         PROTO_FLOAT_FIELD(TargetProfile, profile, target_radius_growth_acceleration_factor));
     ImGui::SameLine();
     ImGui::HelpMarker(
-        "The rate of radius size change will increase over time (acceleration). 0 is default "
-        "constant growth rate - same as unset. 1 is max acceleration meaning the growth rate will "
-        "be highest possible right at end and 0 at start.");
+        "控制半径变化的加速程度。默认值 0 表示匀速变化。"
+        "1 表示最大加速，此时起始变化速度为零，"
+        "结束时达到最快。");
 
     ImGui::InputJitteredFloat(
-        ImGui::InputFloatParams::WithLabelAsId("Initial delay seconds")
+        ImGui::InputFloatParams::WithLabelAsId("初始延迟（秒）")
             .set_is_optional()
             .set_step(0.1, 0.5)
             .set_min(0.01)
@@ -137,7 +137,7 @@ void DrawTargetProfile(float char_x, ScenarioDef& def, TargetProfile* profile) {
             .set_width(char_x * 10),
         PROTO_JITTERED_FIELD(TargetProfile, profile, target_radius_growth_initial_delay_seconds));
     ImGui::SameLine();
-    ImGui::HelpMarker("Time spent at initial radius size before size change starts.");
+    ImGui::HelpMarker("目标保持初始半径的时间，之后开始改变大小。");
     ImGui::Unindent();
   } else {
     profile->clear_target_radius_growth_time_seconds();
@@ -150,7 +150,7 @@ void DrawTargetProfile(float char_x, ScenarioDef& def, TargetProfile* profile) {
 
   if (def.shot_type().type_case() == ShotType::kClickMulti ||
       def.shot_type().type_case() == ShotType::kTrackingKill) {
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Target radius at kill")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("击破时的目标半径")
                           .set_step(0.1, 0.5)
                           .set_min(0.1)
                           .set_default(profile->target_radius())
@@ -159,8 +159,8 @@ void DrawTargetProfile(float char_x, ScenarioDef& def, TargetProfile* profile) {
                       PROTO_FLOAT_FIELD(TargetProfile, profile, target_radius_at_kill));
     ImGui::SameLine();
     ImGui::HelpMarker(
-        "The radius of the target will change to the specified value incrementally based on "
-        "how much health remains");
+        "随着剩余生命减少，"
+        "目标半径会逐渐变为此值。");
   } else {
     profile->clear_target_radius_at_kill();
   }
@@ -174,7 +174,7 @@ void DrawTargetEditor(ScenarioDef& def) {
 
   float char_x = ImGui::GetDefaultCharSizeX();
 
-  ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("Number of targets")
+  ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("目标数量")
                       .set_step(1, 1)
                       .set_min(1)
                       .set_default(1)
@@ -187,10 +187,10 @@ void DrawTargetEditor(ScenarioDef& def) {
 
   ImGui::SpacedSeparator();
 
-  ImGui::Text("Target profiles");
+  ImGui::Text("目标配置");
   ImGui::Indent();
   DrawProfileList("ProfileList",
-                  "Profile",
+                  "配置",
                   PROTO_PTR_FIELD(ProfileListInfo, TargetDef, t, profiles_info),
                   t->mutable_profiles(),
                   std::bind_front(&DrawTargetProfile, char_x, def));
@@ -198,12 +198,12 @@ void DrawTargetEditor(ScenarioDef& def) {
 
   ImGui::SpacedSeparator();
 
-  ImGui::InputBool("Newest target is ghost",
+  ImGui::InputBool("最新生成的目标虚化",
                    PROTO_BOOL_FIELD(TargetDef, t, newest_target_is_ghost));
   ImGui::SameLine();
-  ImGui::HelpMarker("Ghost targets are unkillable and drawn in a different color.");
+  ImGui::HelpMarker("虚化的目标以另一种颜色显示，无法击破。");
 
-  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Ghost wall border")
+  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("靠墙虚化")
                         .set_is_optional()
                         .set_default(15)
                         .set_min(1)
@@ -212,10 +212,10 @@ void DrawTargetEditor(ScenarioDef& def) {
                     PROTO_PERCENT_FIELD(TargetDef, t, ghost_border_percent));
   ImGui::SameLine();
   ImGui::HelpMarker(
-      "If the target gets within the specified percent distance from the wall, it will become a "
-      "ghost.");
+      "当目标与墙面的距离低于指定比例时，"
+      "目标将虚化。");
 
-  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("New target delay")
+  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("新目标生成延迟")
                         .set_is_optional()
                         .set_zero_is_unset()
                         .set_step(0.05, 0.25)
@@ -224,7 +224,7 @@ void DrawTargetEditor(ScenarioDef& def) {
                         .set_width(char_x * 10),
                     PROTO_FLOAT_FIELD(TargetDef, t, new_target_delay_seconds));
 
-  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Remove after time")
+  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("自动移除时间")
                         .set_is_optional()
                         .set_zero_is_unset()
                         .set_step(0.05, 0.25)
@@ -233,7 +233,7 @@ void DrawTargetEditor(ScenarioDef& def) {
                         .set_width(char_x * 10),
                     PROTO_FLOAT_FIELD(TargetDef, t, remove_target_after_seconds));
 
-  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Initial stagger time")
+  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("初始生成间隔")
                         .set_is_optional()
                         .set_zero_is_unset()
                         .set_step(0.05, 0.25)
@@ -243,15 +243,15 @@ void DrawTargetEditor(ScenarioDef& def) {
                     PROTO_FLOAT_FIELD(TargetDef, t, stagger_initial_targets_seconds));
   ImGui::SameLine();
   ImGui::HelpMarker(
-      "Time in seconds between each target being added at the start of the scenario.");
+      "场景开始时，相邻两次生成目标的间隔（秒）。");
 
   bool has_delayed_targets = t->delayed_target_times_size() > 0;
-  ImGui::InputBool("Delayed targets", CreateBoolField(&has_delayed_targets));
+  ImGui::InputBool("延迟生成的目标", CreateBoolField(&has_delayed_targets));
   ImGui::SameLine();
   ImGui::HelpMarker(
-      "Targets will only be added for the first time after the specified delay. If num_targets=3 "
-      "and there are two delays in the list, 1 target will be added immediately, 1 target after "
-      "the first time in the list, and 1 target after the second time in the list.");
+      "这些目标在指定延迟后首次出现。例如，目标数为 3，"
+      "列表中有两个延迟值，则第一个目标立即生成，"
+      "另外两个分别在对应的延迟时间后生成。");
   if (has_delayed_targets) {
     if (t->delayed_target_times_size() == 0) {
       t->add_delayed_target_times(1);
@@ -265,14 +265,14 @@ void DrawTargetEditor(ScenarioDef& def) {
       float& value = (*t->mutable_delayed_target_times())[i];
 
       ImGui::InputFloat(
-          ImGui::InputFloatParams("value").set_min(0.01).set_step(0.1, 2).set_width(char_x * 10),
+          ImGui::InputFloatParams("数值").set_min(0.01).set_step(0.1, 2).set_width(char_x * 10),
           CreateFloatField(&value));
       ImGui::SameLine();
       if (ImGui::ClearButton()) {
         delete_i = i;
       }
     }
-    if (ImGui::Button("Add")) {
+    if (ImGui::Button("添加")) {
       add_item = true;
     }
     ImGui::Unindent();

@@ -29,7 +29,7 @@ bool ItemExists(const std::string& name, ObjectType type, Application& app) {
     case ObjectType::CROSSHAIR:
       break;
   }
-  assert(false && "Unsupported object type");
+  assert(false && "不支持此对象类型");
   return false;
 }
 
@@ -46,13 +46,13 @@ BaseEditorScreen::BaseEditorScreen(ObjectType type, const BaseEditorOptions& opt
   std::string source_base_name;
   if (opts.name.empty()) {
     if (!is_new_) {
-      assert(false && "Missing name for existing item");
+      assert(false && "已有项目缺少名称");
       PopSelf();
       return;
     }
 
     original_name_info_ = GetNameInfo(
-        std::format("{} New {}", default_writable_bundle_name, ObjectTypeToString(type_)));
+        std::format("{} 新建{}", default_writable_bundle_name, ObjectTypeToString(type_)));
   } else {
     original_name_info_ = GetNameInfo(opts.name);
     source_base_name = original_name_info_.base_name;
@@ -82,7 +82,7 @@ BaseEditorScreen::BaseEditorScreen(ObjectType type, const BaseEditorOptions& opt
       original_guide_ = initial_guide->def;
       updated_guide_ = original_guide_;
     } else if (!is_new_) {
-      notification_popup_.NotifyOpen(std::format("Guide \"{}\" does not exist.", source_base_name));
+      notification_popup_.NotifyOpen(std::format("指南“{}”不存在。", source_base_name));
       exit_after_notification_ = true;
     }
   }
@@ -93,7 +93,7 @@ BaseEditorScreen::BaseEditorScreen(ObjectType type, const BaseEditorOptions& opt
       updated_playlist_ = original_playlist_;
     } else if (!is_new_) {
       notification_popup_.NotifyOpen(
-          std::format("Playlist \"{}\" does not exist.", source_base_name));
+          std::format("训练列表“{}”不存在。", source_base_name));
       exit_after_notification_ = true;
     }
   }
@@ -136,14 +136,14 @@ void BaseEditorScreen::DrawTopBar() {
 
   ImGui::SameLine();
   std::string save_text =
-      is_new_ ? std::format("{} Create", icons::kSave) : std::format("{} Update", icons::kSave);
+      is_new_ ? std::format("{} 创建", icons::kSave) : std::format("{} 更新", icons::kSave);
   if (ImGui::Button(save_text, ImVec2(char_x_ * 8, 0))) {
     if (Save()) {
       PopSelf();
     }
   }
   ImGui::SameLine();
-  if (ImGui::Button("Cancel")) {
+  if (ImGui::Button("取消")) {
     PopSelf();
   }
 
@@ -153,7 +153,7 @@ void BaseEditorScreen::DrawTopBar() {
 bool BaseEditorScreen::Save() {
   absl::StripAsciiWhitespace(name_.mutable_relative_name());
   if (name_.bundle_name().size() == 0 || name_.relative_name().size() == 0) {
-    SetErrorMessage("Missing name");
+    SetErrorMessage("请输入名称");
     return false;
   }
 
@@ -161,8 +161,8 @@ bool BaseEditorScreen::Save() {
   if (name_info.HasDynamicSuffix()) {
     name_info.base_name = "";
     SetErrorMessage(
-        std::format("Unable to save names ending in 'L#' or '#cm'. These are reserved dynamic "
-                    "endings. Invalid ending \"{}\"",
+        std::format("无法保存以 L# 或 #cm 结尾的名称，这些后缀用于动态生成变体。"
+                    "无效后缀为“{}”。",
                     absl::StripLeadingAsciiWhitespace(name_info.GetFullName())));
     return false;
   }
@@ -172,7 +172,7 @@ bool BaseEditorScreen::Save() {
   if (is_rename || is_new_) {
     // Make sure new name is not taken.
     if (ItemExists(name_.full_name(), type_, app_)) {
-      SetErrorMessage(std::format("\"{}\" already exists", name_.full_name()));
+      SetErrorMessage(std::format("“{}”已存在", name_.full_name()));
       return false;
     }
   }
@@ -208,7 +208,7 @@ bool BaseEditorScreen::Save() {
   }
 
   if (!app_.bundle_manager().SaveDirtyBundles()) {
-    SetErrorMessage("Unable to save bundle to disk.");
+    SetErrorMessage("无法将资源包保存到磁盘。");
     return false;
   }
 

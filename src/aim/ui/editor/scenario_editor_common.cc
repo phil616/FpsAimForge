@@ -29,35 +29,35 @@ void DrawTargetRegion(float char_x, bool support_depth, TargetRegion* region) {
 
   bool is_point = region_type == TargetRegion::kPoint;
   if (is_point) {
-    DrawRegionVec2Editor("Point", region->mutable_point());
+    DrawRegionVec2Editor("点", region->mutable_point());
   }
 
   if (region_type == TargetRegion::kRectangle) {
     auto* t = region->mutable_rectangle();
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Width");
+    ImGui::Text("宽度");
     ImGui::SameLine();
-    DrawRegionLengthEditor("Width", RegionLength::kXPercentValue, t->mutable_x_length(), 90);
+    DrawRegionLengthEditor("宽度", RegionLength::kXPercentValue, t->mutable_x_length(), 90);
 
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Height");
+    ImGui::Text("高度");
     ImGui::SameLine();
-    DrawRegionLengthEditor("Height", RegionLength::kYPercentValue, t->mutable_y_length(), 90);
+    DrawRegionLengthEditor("高度", RegionLength::kYPercentValue, t->mutable_y_length(), 90);
 
     bool use_inner = t->has_inner_x_length() || t->has_inner_y_length();
-    ImGui::InputBool("Exclude inner rectangle", CreateBoolField(&use_inner));
+    ImGui::InputBool("排除内部矩形", CreateBoolField(&use_inner));
     if (use_inner) {
       ImGui::IdGuard lid("InnerInputs");
       ImGui::Indent();
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Width");
+      ImGui::Text("宽度");
       ImGui::SameLine();
       DrawRegionLengthEditor(
           "InnerWidth", RegionLength::kXPercentValue, t->mutable_inner_x_length(), 25);
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Height");
+      ImGui::Text("高度");
       ImGui::SameLine();
       DrawRegionLengthEditor(
           "InnerHeight", RegionLength::kYPercentValue, t->mutable_inner_y_length(), 25);
@@ -72,13 +72,13 @@ void DrawTargetRegion(float char_x, bool support_depth, TargetRegion* region) {
   if (region_type == TargetRegion::kCircle) {
     auto* t = region->mutable_circle();
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Diameter");
+    ImGui::Text("直径");
     ImGui::SameLine();
-    DrawRegionLengthEditor("Diameter", RegionLength::kXPercentValue, t->mutable_diameter(), 90);
+    DrawRegionLengthEditor("直径", RegionLength::kXPercentValue, t->mutable_diameter(), 90);
 
     // TODO: Optional region length
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Exclude inner diameter");
+    ImGui::Text("排除内圈");
     ImGui::SameLine();
     DrawOptionalRegionLengthEditor(
         "InnerDiameter",
@@ -90,37 +90,37 @@ void DrawTargetRegion(float char_x, bool support_depth, TargetRegion* region) {
   if (region_type == TargetRegion::kEllipse) {
     auto* t = region->mutable_ellipse();
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("X diameter");
+    ImGui::Text("X 轴直径");
     ImGui::SameLine();
     DrawRegionLengthEditor("XDiameter", RegionLength::kXPercentValue, t->mutable_x_diameter(), 90);
 
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Y diameter");
+    ImGui::Text("Y 轴直径");
     ImGui::SameLine();
     DrawRegionLengthEditor("YDiameter", RegionLength::kYPercentValue, t->mutable_y_diameter(), 90);
   }
 
   if (support_depth) {
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Depth");
+    ImGui::Text("深度");
     ImGui::SameLine();
     DrawOptionalJitteredRegionLengthEditor(
-        "Depth",
+        "深度",
         RegionLength::kDepthPercentValue,
         PROTO_PTR_FIELD(RegionLength, TargetRegion, region, depth),
         PROTO_PTR_FIELD(RegionLength, TargetRegion, region, depth_jitter),
         0);
     ImGui::SameLine();
     ImGui::HelpMarker(
-        "The distance away from the wall towards the camera. The greater the value, the "
-        "further it is from the wall.");
+        "从墙面朝相机方向的距离。"
+        "数值越大，离墙越远。");
   } else {
     region->clear_depth();
     region->clear_depth_jitter();
   }
 
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Fixed distance");
+  ImGui::Text("固定距离");
   ImGui::SameLine();
   DrawOptionalJitteredRegionLengthEditor(
       "FixedDistanceInput",
@@ -130,21 +130,21 @@ void DrawTargetRegion(float char_x, bool support_depth, TargetRegion* region) {
       10);
   ImGui::SameLine();
   ImGui::HelpMarker(
-      "New target will be placed at a fixed distance from the last target that was added.");
+      "新目标与上一个添加的目标保持固定距离。");
 
   if (!is_point) {
     bool use_offsets = region->has_x_offset() || region->has_y_offset();
-    ImGui::InputBool("Offset", CreateBoolField(&use_offsets));
+    ImGui::InputBool("偏移", CreateBoolField(&use_offsets));
     if (use_offsets) {
       ImGui::Indent();
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("X offset");
+      ImGui::Text("X 轴偏移");
       ImGui::SameLine();
       DrawRegionLengthPointEditor(
           "XOffset", RegionLength::kXPercentValue, region->mutable_x_offset());
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Y offset");
+      ImGui::Text("Y 轴偏移");
       ImGui::SameLine();
       DrawRegionLengthPointEditor(
           "YOffset", RegionLength::kYPercentValue, region->mutable_y_offset());
@@ -347,10 +347,10 @@ void DrawTargetPlacementStrategyEditor(const std::string& id,
     s->add_regions();
   }
 
-  ImGui::Text("Target locations");
+  ImGui::Text("目标位置");
   ImGui::Indent();
   DrawProfileList("RegionList",
-                  "Region",
+                  "区域",
                   PROTO_PTR_FIELD(ProfileListInfo, TargetPlacementStrategy, s, regions_info),
                   s->mutable_regions(),
                   std::bind_front(&DrawTargetRegion, char_x, support_depth));
@@ -359,7 +359,7 @@ void DrawTargetPlacementStrategyEditor(const std::string& id,
   ImGui::SpacedSeparator();
 
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Min distance");
+  ImGui::Text("最小距离");
   ImGui::SameLine();
 
   DrawOptionalRegionLengthEditor(
@@ -368,10 +368,10 @@ void DrawTargetPlacementStrategyEditor(const std::string& id,
       PROTO_PTR_FIELD(RegionLength, TargetPlacementStrategy, s, min_distance),
       1);
   ImGui::SameLine();
-  ImGui::HelpMarker("Minimum distance between targets.");
+  ImGui::HelpMarker("目标之间的最小距离。");
 
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Min distance X");
+  ImGui::Text("X 轴最小距离");
   ImGui::SameLine();
   DrawOptionalRegionLengthEditor(
       "MinDistanceXInput",
@@ -379,10 +379,10 @@ void DrawTargetPlacementStrategyEditor(const std::string& id,
       PROTO_PTR_FIELD(RegionLength, TargetPlacementStrategy, s, min_x_distance),
       1);
   ImGui::SameLine();
-  ImGui::HelpMarker("Minimum horizontal distance between targets along the x axis.");
+  ImGui::HelpMarker("目标之间沿 X 轴的最小水平距离。");
 
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Min distance Y");
+  ImGui::Text("Y 轴最小距离");
   ImGui::SameLine();
   DrawOptionalRegionLengthEditor(
       "MinDistanceYInput",
@@ -390,29 +390,29 @@ void DrawTargetPlacementStrategyEditor(const std::string& id,
       PROTO_PTR_FIELD(RegionLength, TargetPlacementStrategy, s, min_y_distance),
       1);
   ImGui::SameLine();
-  ImGui::HelpMarker("Minimum vertical distance between targets along the y axis.");
+  ImGui::HelpMarker("目标之间沿 Y 轴的最小垂直距离。");
 
   ImGui::InputBool(
-      "Ignore last removed target",
+      "忽略上一个移除的目标",
       PROTO_BOOL_FIELD(TargetPlacementStrategy, s, min_distance_ignore_last_removed_target));
   ImGui::SameLine();
   ImGui::HelpMarker(
-      "Ignore the last removed target when determining if the new target is too close based on min "
-      "distance. The new target may appear exactly in the same spot as the target it is "
-      "replacing.");
+      "检查新目标是否满足最小间距时，"
+      "忽略上一个移除的目标。新目标可以出现在"
+      "被替换目标的原位置。");
 }
 
 void DrawBoundsEditor(const std::string& id, Bounds* bounds, BoundsDimensions dimensions) {
   ImGui::IdGuard cid(id);
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Bounds");
+  ImGui::Text("边界");
   ImGui::Indent();
 
   if (dimensions.draw_width) {
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Width");
+    ImGui::Text("宽度");
     ImGui::SameLine();
-    DrawOptionalRegionLengthEditor("Width",
+    DrawOptionalRegionLengthEditor("宽度",
                                    RegionLength::kXPercentValue,
                                    PROTO_PTR_FIELD(RegionLength, Bounds, bounds, width),
                                    90);
@@ -420,9 +420,9 @@ void DrawBoundsEditor(const std::string& id, Bounds* bounds, BoundsDimensions di
 
   if (dimensions.draw_height) {
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Height");
+    ImGui::Text("高度");
     ImGui::SameLine();
-    DrawOptionalRegionLengthEditor("Height",
+    DrawOptionalRegionLengthEditor("高度",
                                    RegionLength::kYPercentValue,
                                    PROTO_PTR_FIELD(RegionLength, Bounds, bounds, height),
                                    90);
@@ -430,9 +430,9 @@ void DrawBoundsEditor(const std::string& id, Bounds* bounds, BoundsDimensions di
 
   if (dimensions.draw_depth) {
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Depth");
+    ImGui::Text("深度");
     ImGui::SameLine();
-    DrawOptionalRegionLengthEditor("Depth",
+    DrawOptionalRegionLengthEditor("深度",
                                    RegionLength::kDepthPercentValue,
                                    PROTO_PTR_FIELD(RegionLength, Bounds, bounds, depth),
                                    40);
@@ -444,42 +444,42 @@ void DrawOverridesEditor(const char* id, ScenarioOverrides* overrides, bool is_l
   float char_x = ImGui::GetDefaultCharSizeX();
   ImGui::IdGuard cid(id);
   const ImGui::InputFloatParams default_params =
-      GetDefaultMultiplierInputParams("Default").set_is_optional().set_width(char_x * 10);
-  ImGui::InputFloat(default_params.clone().set_id_and_label("Target radius multiplier"),
+      GetDefaultMultiplierInputParams("默认").set_is_optional().set_width(char_x * 10);
+  ImGui::InputFloat(default_params.clone().set_id_and_label("目标半径倍率"),
                     PROTO_FLOAT_FIELD(ScenarioOverrides, overrides, target_radius_multiplier));
-  ImGui::InputFloat(default_params.clone().set_id_and_label("Speed multiplier"),
+  ImGui::InputFloat(default_params.clone().set_id_and_label("速度倍率"),
                     PROTO_FLOAT_FIELD(ScenarioOverrides, overrides, speed_multiplier));
-  ImGui::InputFloat(default_params.clone().set_id_and_label("Acceleration multiplier"),
+  ImGui::InputFloat(default_params.clone().set_id_and_label("加速度倍率"),
                     PROTO_FLOAT_FIELD(ScenarioOverrides, overrides, acceleration_multiplier));
   /*
   // TODO: Not sure if these are implemented correctly or make sense. Maybe should have more
   // specific names.
-  ImGui::InputFloat(default_params.clone().set_id_and_label("Distance multiplier"),
+  ImGui::InputFloat(default_params.clone().set_id_and_label("距离倍率"),
                     PROTO_FLOAT_FIELD(ScenarioOverrides, overrides, distance_multiplier));
   */
-  ImGui::InputFloat(default_params.clone().set_id_and_label("Pulse time multiplier"),
+  ImGui::InputFloat(default_params.clone().set_id_and_label("脉冲时长倍率"),
                     PROTO_FLOAT_FIELD(ScenarioOverrides, overrides, growth_time_multiplier));
   ImGui::InputFloat(
-      default_params.clone().set_id_and_label("Remove after time multiplier"),
+      default_params.clone().set_id_and_label("移除延时倍率"),
       PROTO_FLOAT_FIELD(ScenarioOverrides, overrides, remove_target_after_seconds_multiplier));
 
-  ImGui::InputFloat(default_params.clone().set_id_and_label("Profile time multiplier"),
+  ImGui::InputFloat(default_params.clone().set_id_and_label("配置时长倍率"),
                     PROTO_FLOAT_FIELD(ScenarioOverrides, overrides, time_scale_multiplier));
   ImGui::SameLine();
-  ImGui::HelpMarker("Scales the time values within strafe profiles and wander profiles.");
+  ImGui::HelpMarker("按此倍率调整变向和游走配置中的各项时间。");
 
   ImGui::InputFloat(
-      default_params.clone().set_id_and_label("Min distance between targets multiplier"),
+      default_params.clone().set_id_and_label("目标间最小距离倍率"),
       PROTO_FLOAT_FIELD(ScenarioOverrides, overrides, min_distance_multiplier));
   ImGui::InputFloat(
-      default_params.clone().set_id_and_label("Fixed distance from last target multiplier"),
+      default_params.clone().set_id_and_label("距上一目标的固定距离倍率"),
       PROTO_FLOAT_FIELD(ScenarioOverrides, overrides, fixed_distance_from_last_target_multiplier));
-  ImGui::InputFloat(default_params.clone().set_id_and_label("Wall width multiplier"),
+  ImGui::InputFloat(default_params.clone().set_id_and_label("墙面宽度倍率"),
                     PROTO_FLOAT_FIELD(ScenarioOverrides, overrides, wall_width_multiplier));
-  ImGui::InputFloat(default_params.clone().set_id_and_label("Wall height multiplier"),
+  ImGui::InputFloat(default_params.clone().set_id_and_label("墙面高度倍率"),
                     PROTO_FLOAT_FIELD(ScenarioOverrides, overrides, wall_height_multiplier));
   if (is_levels) {
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Level offset")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("等级偏移")
                           .set_step(1, 2)
                           .set_default(20)
                           .set_is_optional()
@@ -487,8 +487,8 @@ void DrawOverridesEditor(const char* id, ScenarioOverrides* overrides, bool is_l
                       PROTO_FLOAT_FIELD(ScenarioOverrides, overrides, level_offset));
     ImGui::SameLine();
     ImGui::HelpMarker(
-        "Add this offset when evaluating levels. Offset 2 means that the base scenario is now the "
-        "same as L2.");
+        "计算等级时加上此偏移值。设为 2 时，基础场景"
+        "相当于 L2。");
   }
 }
 
@@ -516,7 +516,7 @@ bool BeginMaybeEditedTabItem(std::string name, bool edited) {
 void DrawScoreTargetsEditor(PtrField<ScoreTargets> score_targets) {
   float char_x = ImGui::GetDefaultCharSizeX();
   bool has_score_targets = score_targets.has();
-  ImGui::InputBool("Target score", CreateBoolField(&has_score_targets));
+  ImGui::InputBool("目标分数", CreateBoolField(&has_score_targets));
   if (has_score_targets) {
     ScoreTargets* t = score_targets.get_mutable();
     ImGui::SameLine();
@@ -531,8 +531,8 @@ void DrawScoreTargetsEditor(PtrField<ScoreTargets> score_targets) {
   }
   ImGui::SameLine();
   ImGui::HelpMarker(
-      "Defines a target for scores. Hitting the target gives a 5.0. 95% of target gives a 4.0. "
-      "Each 5% goes down 1 more score level.");
+      "达到目标分数评为 5.0，达到 95% 评为 4.0。"
+      "之后每减少 5%，评级降低一级。");
 }
 
 }  // namespace aim

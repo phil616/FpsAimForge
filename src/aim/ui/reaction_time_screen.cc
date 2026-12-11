@@ -88,7 +88,7 @@ class SingleReactionTimeScreen : public Screen {
       if (options_.is_audio) {
         ScreenInfo screen = app_.screen_info();
         auto bold = app_.font_manager().UseLargeBold();
-        std::string message = "Click after sound";
+        std::string message = "听到声音后点击";
         ImVec2 text_size = ImGui::CalcTextSize(message.c_str());
         ImGui::SetCursorPosX(app_.screen_info().center.x - text_size.x * 0.5);
         ImGui::SetCursorPosY(app_.screen_info().center.y - text_size.y * 0.5);
@@ -156,24 +156,24 @@ class ReactionTimeScreen : public UiScreen {
   }
 
   void DrawScreenInternal() {
-    ImGui::Text("Reaction times");
-    if (ImGui::Button("Cancel")) {
+    ImGui::Text("反应时间");
+    if (ImGui::Button("取消")) {
       PopSelf();
     }
 
-    const char* audio_label = "Audio";
-    const char* visual_label = "Visual";
+    const char* audio_label = "听觉";
+    const char* visual_label = "视觉";
     float char_x = ImGui::GetDefaultCharSizeX();
 
     std::string selected_type = options_.is_audio ? audio_label : visual_label;
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Type");
+    ImGui::Text("类型");
     ImGui::SameLine();
     if (ImGui::SimpleDropdown(
             "TypeSelector", &selected_type, {visual_label, audio_label}, char_x * 10)) {
       options_.is_audio = selected_type == audio_label;
     }
-    ImGui::Text("Use \"restart scenario\" keybind to start");
+    ImGui::Text("按“重新开始场景”的快捷键开始");
 
     {
       auto font = app_.font_manager().UseLarge();
@@ -190,7 +190,7 @@ class ReactionTimeScreen : public UiScreen {
     ImGui::Spacing();
     if (too_early_) {
       auto font = app_.font_manager().UseLarge();
-      std::string message = "Too soon";
+      std::string message = "点击过早";
       ImVec2 text_size = ImGui::CalcTextSize(message.c_str());
       ImGui::SetCursorPosX(app_.screen_info().center.x - text_size.x * 0.5);
       ImGui::Text(message);

@@ -18,11 +18,11 @@ namespace aim {
 namespace {
 
 const std::vector<std::pair<CrosshairLayer::TypeCase, std::string>> kCrosshairTypes{
-    {CrosshairLayer::kDot, "Dot"},
-    {CrosshairLayer::kPlus, "Plus"},
-    {CrosshairLayer::kCircle, "Circle"},
-    {CrosshairLayer::kDiamond, "Diamond"},
-    {CrosshairLayer::kImage, "Image"},
+    {CrosshairLayer::kDot, "点"},
+    {CrosshairLayer::kPlus, "十字"},
+    {CrosshairLayer::kCircle, "圆形"},
+    {CrosshairLayer::kDiamond, "菱形"},
+    {CrosshairLayer::kImage, "图片"},
 };
 
 class CrosshairEditorScreen : public UiScreen {
@@ -39,7 +39,7 @@ class CrosshairEditorScreen : public UiScreen {
 
     BeginMainWindow("CrosshairEditor");
     notification_popup_.Draw();
-    auto to_delete = delete_confirmation_dialog_.Draw("Delete");
+    auto to_delete = delete_confirmation_dialog_.Draw("删除");
     if (to_delete) {
       app_.settings_manager().DeleteCrosshair(*to_delete);
       LoadCrosshairList();
@@ -73,7 +73,7 @@ class CrosshairEditorScreen : public UiScreen {
   }
 
   void OpenCrosshairCopy(const std::string& name) {
-    current_crosshair_name_ = MakeUniqueName(name + " Copy", crosshair_names_);
+    current_crosshair_name_ = MakeUniqueName(name + " 复制", crosshair_names_);
     original_crosshair_name_ = current_crosshair_name_;
     is_new_crosshair_ = true;
     crosshair_ = app_.settings_manager().GetCrosshair(name);
@@ -81,7 +81,7 @@ class CrosshairEditorScreen : public UiScreen {
   }
 
   void OpenNewCrosshair() {
-    current_crosshair_name_ = MakeUniqueName("New crosshair", crosshair_names_);
+    current_crosshair_name_ = MakeUniqueName("新准星", crosshair_names_);
     original_crosshair_name_ = current_crosshair_name_;
     is_new_crosshair_ = true;
     crosshair_ = GetDefaultCrosshair();
@@ -91,23 +91,23 @@ class CrosshairEditorScreen : public UiScreen {
   void DrawCrosshairListEditor() {
     ImGui::IdGuard cid("CrosshairListEditor");
     ImGui::LoopId loop_id;
-    if (ImGui::Button(std::format("{} Back", icons::kArrowBack))) {
+    if (ImGui::Button(std::format("{} 返回", icons::kArrowBack))) {
       PopSelf();
     }
     Line();
-    if (ImGui::Button(std::format("{} Crosshair", icons::kAdd))) {
+    if (ImGui::Button(std::format("{} 准星", icons::kAdd))) {
       OpenNewCrosshair();
     }
     Line();
     ImGui::BeginChild("CrosshairListContent");
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Crosshairs");
+    ImGui::Text("准星");
     ImGui::SameLine();
     auto folder = app_.file_system().GetUserDataPath("resources/crosshairs");
     if (ImGui::Button(icons::kOpenInNew)) {
       OpenFolderInExplorer(folder);
     }
-    ImGui::HelpTooltip(std::format("Open \"{}\"", folder.string()));
+    ImGui::HelpTooltip(std::format("打开“{}”", folder.string()));
     ImGui::Spacing();
     ImGui::Indent();
     for (const std::string& crosshair_name : crosshair_names_) {
@@ -117,14 +117,14 @@ class CrosshairEditorScreen : public UiScreen {
       }
       const char* popup_id = "CrosshairItemMenu";
       if (ImGui::BeginPopupContextItem(popup_id)) {
-        if (ImGui::Selectable("Copy")) {
+        if (ImGui::Selectable("复制")) {
           OpenCrosshairCopy(crosshair_name);
         }
-        if (ImGui::Selectable("Edit")) {
+        if (ImGui::Selectable("编辑")) {
           OpenExistingCrosshair(crosshair_name);
         }
-        if (ImGui::Selectable("Delete")) {
-          delete_confirmation_dialog_.NotifyOpen(std::format("Delete \"{}\"?", crosshair_name),
+        if (ImGui::Selectable("删除")) {
+          delete_confirmation_dialog_.NotifyOpen(std::format("删除“{}”？", crosshair_name),
                                                  crosshair_name);
         }
         ImGui::EndPopup();
@@ -152,11 +152,11 @@ class CrosshairEditorScreen : public UiScreen {
   bool SaveCurrentCrosshair() {
     absl::StripAsciiWhitespace(&current_crosshair_name_);
     if (current_crosshair_name_.empty()) {
-      notification_popup_.NotifyOpen("Missing name");
+      notification_popup_.NotifyOpen("请输入名称");
       return false;
     }
     if (!IsSafeFileName(current_crosshair_name_)) {
-      notification_popup_.NotifyOpen("Invalid crosshair name");
+      notification_popup_.NotifyOpen("准星名称无效");
       return false;
     }
     bool crosshair_exists = app_.settings_manager().CrosshairExists(current_crosshair_name_);
@@ -164,7 +164,7 @@ class CrosshairEditorScreen : public UiScreen {
     if (is_new_crosshair_ || is_rename) {
       if (crosshair_exists) {
         notification_popup_.NotifyOpen(
-            std::format("Crosshair \"{}\" already exists", current_crosshair_name_));
+            std::format("准星“{}”已存在", current_crosshair_name_));
         return false;
       }
     }
@@ -175,7 +175,7 @@ class CrosshairEditorScreen : public UiScreen {
 
     if (!app_.settings_manager().SaveCrosshair(current_crosshair_name_, crosshair_)) {
       notification_popup_.NotifyOpen(
-          std::format("Unable to save crosshair \"{}\"", current_crosshair_name_));
+          std::format("无法保存准星“{}”", current_crosshair_name_));
       return false;
     }
     LoadCrosshairList();
@@ -197,11 +197,11 @@ class CrosshairEditorScreen : public UiScreen {
   }
 
   void DrawCrosshairEditor() {
-    if (ImGui::Button(std::format("{} Back", icons::kArrowBack))) {
+    if (ImGui::Button(std::format("{} 返回", icons::kArrowBack))) {
       BackToCrosshairList();
     }
     ImGui::SameLine();
-    if (ImGui::Button(std::format("{} Save", icons::kSave))) {
+    if (ImGui::Button(std::format("{} 保存", icons::kSave))) {
       if (SaveCurrentCrosshair()) {
         BackToCrosshairList();
       }
@@ -212,7 +212,7 @@ class CrosshairEditorScreen : public UiScreen {
     Crosshair& c = crosshair_;
 
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Name");
+    ImGui::Text("名称");
     ImGui::SameLine();
     ImGui::SetNextItemWidth(char_x_ * 20);
     ImGui::InputText("##NameInput", &current_crosshair_name_);
@@ -229,23 +229,23 @@ class CrosshairEditorScreen : public UiScreen {
       ImGui::IdGuard lid("Layer", i);
       const char* item_menu_id = "layer_item_menu";
       if (ImGui::BeginPopupContextItem(item_menu_id)) {
-        if (ImGui::Selectable("Move up")) {
+        if (ImGui::Selectable("上移")) {
           move_up_i = i;
         }
-        if (ImGui::Selectable("Move down")) {
+        if (ImGui::Selectable("下移")) {
           move_down_i = i;
         }
-        if (ImGui::Selectable("Copy")) {
+        if (ImGui::Selectable("复制")) {
           copy_i = i;
         }
-        if (ImGui::Selectable("Delete")) {
+        if (ImGui::Selectable("删除")) {
           remove_at_i = i;
         }
         ImGui::EndPopup();
       }
 
       ImGui::AlignTextToFramePadding();
-      ImGui::TextFmt("Layer {}", i + 1);
+      ImGui::TextFmt("图层 {}", i + 1);
       ImGui::SameLine();
       if (ImGui::MenuButton()) {
         ImGui::OpenPopup(item_menu_id);
@@ -256,7 +256,7 @@ class CrosshairEditorScreen : public UiScreen {
       ImGui::Unindent();
     }
 
-    if (ImGui::Button(std::format("{} Layer", icons::kAdd))) {
+    if (ImGui::Button(std::format("{} 图层", icons::kAdd))) {
       c.add_layers();
     }
 
@@ -312,7 +312,7 @@ class CrosshairEditorScreen : public UiScreen {
 
       ImGui::TableNextColumn();
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Type");
+      ImGui::Text("类型");
       ImGui::SameLine();
       CrosshairLayer::TypeCase type = l.type_case();
       if (type == CrosshairLayer::TYPE_NOT_SET) {
@@ -321,7 +321,7 @@ class CrosshairEditorScreen : public UiScreen {
       ImGui::SimpleTypeDropdown("CrosshairType", &type, kCrosshairTypes, char_x_ * 12);
 
       ImGui::InputFloat(ImGui::InputFloatParams("ScaleInput")
-                            .set_label("Scale")
+                            .set_label("缩放")
                             .set_step(0.05, 0.2)
                             .set_width(char_x_ * 12)
                             .set_default(1)
@@ -329,7 +329,7 @@ class CrosshairEditorScreen : public UiScreen {
                         PROTO_FLOAT_FIELD(CrosshairLayer, &l, scale));
 
       ImGui::InputFloat(ImGui::InputFloatParams("OpacityInput")
-                            .set_label("Opacity")
+                            .set_label("不透明度")
                             .set_step(0.02, 0.2)
                             .set_width(char_x_ * 12)
                             .set_default(1)
@@ -338,20 +338,20 @@ class CrosshairEditorScreen : public UiScreen {
 
       bool use_outline_color = l.use_outline_color();
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Use outline color");
+      ImGui::Text("使用描边颜色");
       ImGui::SameLine();
       ImGui::Checkbox("##UseOutline", &use_outline_color);
       l.set_use_outline_color(use_outline_color);
       ImGui::SameLine();
-      ImGui::HelpMarker("Replace the layer's color with the outline color from the theme.");
+      ImGui::HelpMarker("使用主题的描边颜色替换此图层的颜色。");
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Color");
+      ImGui::Text("颜色");
       bool has_color = l.has_override_color();
       ImGui::SameLine();
       ImGui::Checkbox("##HasColor", &has_color);
       ImGui::SameLine();
-      ImGui::HelpMarker("Override the color defined by the theme.");
+      ImGui::HelpMarker("覆盖主题指定的颜色。");
       if (has_color) {
         ImGui::SameLine();
         ImGui::InputStoredColor("##Color", l.mutable_override_color(), char_x_);
@@ -362,7 +362,7 @@ class CrosshairEditorScreen : public UiScreen {
       bool supports_outlines = type != CrosshairLayer::kImage;
       if (supports_outlines) {
         ImGui::AlignTextToFramePadding();
-        ImGui::Text("Outline color");
+        ImGui::Text("描边颜色");
         bool has_outline_color = l.has_override_outline_color();
         ImGui::SameLine();
         ImGui::Checkbox("##HasOutlineColor", &has_outline_color);
@@ -398,7 +398,7 @@ class CrosshairEditorScreen : public UiScreen {
 
   void DrawCrosshairDotEditor(DotCrosshair* c) {
     ImGui::InputFloat(ImGui::InputFloatParams("OutlineThicknessInput")
-                          .set_label("Outline thickness")
+                          .set_label("描边粗细")
                           .set_is_optional()
                           .set_default(1)
                           .set_step(0.1, 1)
@@ -410,8 +410,8 @@ class CrosshairEditorScreen : public UiScreen {
   void DrawCrosshairCircleEditor(CircleCrosshair* c) {
     ImGui::IdGuard cid("CircleCrosshair");
 
-    ImGui::InputFloat(ImGui::InputFloatParams("Thickness")
-                          .set_label("Thickness")
+    ImGui::InputFloat(ImGui::InputFloatParams("粗细")
+                          .set_label("粗细")
                           .set_step(0.5, 1)
                           .set_width(char_x_ * 9)
                           .set_default(1.5)
@@ -421,7 +421,7 @@ class CrosshairEditorScreen : public UiScreen {
 
   void DrawCrosshairImageEditor(ImageCrosshair* c) {
     ImGui::IdGuard cid("ImageCrosshair");
-    ImGui::Text("File name");
+    ImGui::Text("文件名");
     ImGui::SameLine();
     ImGui::InputText("##FileNameInput", c->mutable_file_name());
   }
@@ -430,7 +430,7 @@ class CrosshairEditorScreen : public UiScreen {
     ImGui::IdGuard cid("PlusCrosshair");
 
     ImGui::InputFloat(ImGui::InputFloatParams("HorizontalSize")
-                          .set_label("Horizontal size")
+                          .set_label("水平尺寸")
                           .set_step(0.1, 0.5)
                           .set_width(char_x_ * 9)
                           .set_default(1)
@@ -438,7 +438,7 @@ class CrosshairEditorScreen : public UiScreen {
                       PROTO_FLOAT_FIELD(PlusCrosshair, c, horizontal_size));
     ImGui::SameLine();
     ImGui::InputFloat(ImGui::InputFloatParams("HorizontalGapSize")
-                          .set_label("gap")
+                          .set_label("间距")
                           .set_step(0.1, 0.5)
                           .set_width(char_x_ * 9)
                           .set_zero_is_unset()
@@ -446,7 +446,7 @@ class CrosshairEditorScreen : public UiScreen {
                       PROTO_FLOAT_FIELD(PlusCrosshair, c, horizontal_gap_size));
 
     ImGui::InputFloat(ImGui::InputFloatParams("VerticalSize")
-                          .set_label("Vertical size")
+                          .set_label("垂直尺寸")
                           .set_step(0.1, 0.5)
                           .set_width(char_x_ * 9)
                           .set_default(1)
@@ -455,15 +455,15 @@ class CrosshairEditorScreen : public UiScreen {
 
     ImGui::SameLine();
     ImGui::InputFloat(ImGui::InputFloatParams("VerticalGapSize")
-                          .set_label("gap")
+                          .set_label("间距")
                           .set_step(0.1, 0.5)
                           .set_width(char_x_ * 9)
                           .set_zero_is_unset()
                           .set_min(0),
                       PROTO_FLOAT_FIELD(PlusCrosshair, c, vertical_gap_size));
 
-    ImGui::InputFloat(ImGui::InputFloatParams("Thickness")
-                          .set_label("Thickness")
+    ImGui::InputFloat(ImGui::InputFloatParams("粗细")
+                          .set_label("粗细")
                           .set_step(0.1, 1)
                           .set_width(char_x_ * 10)
                           .set_min(0.1)
@@ -471,15 +471,15 @@ class CrosshairEditorScreen : public UiScreen {
                       PROTO_FLOAT_FIELD(PlusCrosshair, c, thickness));
 
     ImGui::InputFloat(ImGui::InputFloatParams("OutlineThickness")
-                          .set_label("Outline thickness")
+                          .set_label("描边粗细")
                           .set_step(0.1, 1)
                           .set_width(char_x_ * 9)
                           .set_is_optional()
                           .set_default(1),
                       PROTO_FLOAT_FIELD(PlusCrosshair, c, outline_thickness));
 
-    ImGui::InputFloat(ImGui::InputFloatParams("Rounding")
-                          .set_label("Rounding")
+    ImGui::InputFloat(ImGui::InputFloatParams("圆角")
+                          .set_label("圆角")
                           .set_step(0.5, 1)
                           .set_width(char_x_ * 9)
                           .set_min(0),
@@ -489,19 +489,19 @@ class CrosshairEditorScreen : public UiScreen {
   void DrawCrosshairDiamondEditor(DiamondCrosshair* c) {
     ImGui::IdGuard cid("DiamondCrosshair");
 
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Horizontal size")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("水平尺寸")
                           .set_step(0.1, 0.5)
                           .set_width(char_x_ * 9)
                           .set_default(1)
                           .set_min(0),
                       PROTO_FLOAT_FIELD(DiamondCrosshair, c, horizontal_size));
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Vertical size")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("垂直尺寸")
                           .set_step(0.1, 0.5)
                           .set_width(char_x_ * 9)
                           .set_default(1)
                           .set_min(0),
                       PROTO_FLOAT_FIELD(DiamondCrosshair, c, vertical_size));
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Outline thickness")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("描边粗细")
                           .set_step(0.1, 1)
                           .set_width(char_x_ * 9)
                           .set_is_optional()

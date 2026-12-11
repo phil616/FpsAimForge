@@ -174,7 +174,7 @@ Scenario::Scenario(const CreateScenarioParams& params)
     }
   }
   if (def_.shot_type().has_reload()) {
-    shot_type_string_ += " Reload";
+    shot_type_string_ += " 装填";
   }
 }
 
@@ -487,16 +487,16 @@ void Scenario::OnWaitingForClickTick() {
   if (settings_.enable_metronome() && settings_.metronome_bpm() > 0) {
     ImGui::Text("bpm: %.0f", settings_.metronome_bpm());
   }
-  ImGui::Text("theme: %s", settings_.theme_name().c_str());
+  ImGui::Text("主题：%s", settings_.theme_name().c_str());
   ImGui::Text("cm/360: %.0f", effective_cm_per_360_);
-  ImGui::TextFmt("duration: {}s", MaybeIntToString(def_.duration_seconds(), 1));
+  ImGui::TextFmt("时长：{} 秒", MaybeIntToString(def_.duration_seconds(), 1));
   if (movement_enabled()) {
-    ImGui::Text("movement enabled");
+    ImGui::Text("已启用移动");
   }
 
   {
     auto bold = app_.font_manager().UseLargeBold();
-    std::string message = "Click to Start";
+    std::string message = "点击开始";
     ImVec2 text_size = ImGui::CalcTextSize(message.c_str());
     ImGui::SetCursorPosX(app_.screen_info().center.x - text_size.x * 0.5);
     ImGui::SetCursorPosY(app_.screen_info().center.y - text_size.y * 1.75);
@@ -509,14 +509,14 @@ void Scenario::OnWaitingForClickTick() {
   ImGui::Text("%s", scenario_name_.c_str());
 
   if (target_score_ > 0) {
-    std::string message = std::format("Target score: {}", MaybeIntToString(target_score_, 2));
+    std::string message = std::format("目标分数：{}", MaybeIntToString(target_score_, 2));
     text_size = ImGui::CalcTextSize(message.c_str());
     ImGui::SetCursorPosX(app_.screen_info().center.x - text_size.x * 0.5);
     ImGui::Text("%s", message.c_str());
   }
 
   if (!shot_type_string_.empty()) {
-    std::string message = std::format("Shot type: {}", shot_type_string_);
+    std::string message = std::format("射击类型：{}", shot_type_string_);
     text_size = ImGui::CalcTextSize(message.c_str());
     ImGui::SetCursorPosX(app_.screen_info().center.x - text_size.x * 0.5);
     ImGui::Text("%s", message.c_str());
@@ -783,7 +783,7 @@ void Scenario::OnRunningTick() {
 
   ImGui::PushStyleColor(ImGuiCol_Text, ToImCol32(theme_.target_color()));
   float elapsed_seconds = timer_.GetElapsedSeconds();
-  ImGui::Text("time: %.1f", elapsed_seconds);
+  ImGui::Text("时间：%.1f", elapsed_seconds);
   ImGui::Text("fps: %d", fps_);
   ImGui::Text("ups: %.1fk", state_updates_per_second_);
   ImGui::Text("cm/360: %.0f", effective_cm_per_360_);

@@ -81,7 +81,7 @@ class TopBarImpl : public TopBar {
       ImGui::PopStyleVar();
       {
         auto normal_font = app_.font_manager().UseDefault();
-        ImGui::HelpTooltip("Start scenario", 0.5);
+        ImGui::HelpTooltip("开始场景", 0.5);
       }
 
       ImGui::SameLine();
@@ -100,7 +100,7 @@ class TopBarImpl : public TopBar {
       }
       {
         auto normal_font = app_.font_manager().UseDefault();
-        ImGui::HelpTooltip("Select scenario variation", 0.5);
+        ImGui::HelpTooltip("选择场景变体", 0.5);
       }
     }
 
@@ -113,26 +113,26 @@ class TopBarImpl : public TopBar {
       // if (ImGui::Selectable(std::format("{} Settings", icons::kSettings).c_str())) {
       //   open_settings = true;
       // }
-      if (ImGui::Selectable(std::format("{} Themes", icons::kPalette).c_str(), false)) {
+      if (ImGui::Selectable(std::format("{} 主题", icons::kPalette).c_str(), false)) {
         app_.PushNextScreen(CreateThemeEditorScreen());
       }
-      if (ImGui::Selectable(std::format("{} Crosshairs", icons::kMyLocation).c_str(), false)) {
+      if (ImGui::Selectable(std::format("{} 准星", icons::kMyLocation).c_str(), false)) {
         app_.PushNextScreen(CreateCrosshairEditorScreen());
       }
-      if (ImGui::Selectable(std::format("{} Play time", icons::kHourglassEmpty).c_str(), false)) {
+      if (ImGui::Selectable(std::format("{} 训练时长", icons::kHourglassEmpty).c_str(), false)) {
         app_.PushNextScreen(CreatePlayTimeScreen());
       }
-      if (ImGui::Selectable(std::format("{} Reaction", icons::kTimer).c_str(), false)) {
+      if (ImGui::Selectable(std::format("{} 反应测试", icons::kTimer).c_str(), false)) {
         app_.PushNextScreen(CreateReactionTimeScreen());
       }
 
       ImGui::SpacedSeparator();
 
-      if (ImGui::Selectable(std::format("{} Restart", icons::kRefresh).c_str())) {
+      if (ImGui::Selectable(std::format("{} 重新开始", icons::kRefresh).c_str())) {
         app_.RequestRestart();
       }
 
-      if (ImGui::Selectable(std::format("{} Exit", icons::kLogout).c_str())) {
+      if (ImGui::Selectable(std::format("{} 退出", icons::kLogout).c_str())) {
         // Show a screen to confirm?
         app_.RequestExit();
       }
@@ -154,7 +154,7 @@ class TopBarImpl : public TopBar {
       {
         auto normal_font = app_.font_manager().UseDefault();
         ImGui::HelpTooltip(
-            "No audio device available. Plug in an audio device and restart app to fix.");
+            "未检测到音频设备。请连接设备后重启程序。");
       }
       ImGui::SameLine();
     }
@@ -165,7 +165,7 @@ class TopBarImpl : public TopBar {
       }
       {
         auto normal_font = app_.font_manager().UseDefault();
-        ImGui::HelpTooltip("Bundle pack updates available.");
+        ImGui::HelpTooltip("有可用的合集更新。");
       }
       ImGui::SameLine();
     }

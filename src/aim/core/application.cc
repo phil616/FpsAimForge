@@ -37,6 +37,7 @@
 #include "aim/proto/settings.pb.h"
 #include "glm/common.hpp"  // IWYU pragma: keep
 #include "imgui.h"
+#include "imgui_internal.h"
 #include "imgui/backends/imgui_impl_sdl3.h"
 #include "imgui/backends/imgui_impl_sdlgpu3.h"
 #include "implot.h"
@@ -52,6 +53,20 @@ void InitializeImGui(const std::string& imgui_ini_filename,
                      SDL_GPUSampleCount msaa_sample_count) {
   IMGUI_CHECKVERSION();
   ImGui::CreateContext();
+  static const ImGuiLocEntry translations[] = {
+      {ImGuiLocKey_TableSizeOne, "按内容调整此列宽度###SizeOne"},
+      {ImGuiLocKey_TableSizeAllFit, "按内容调整所有列宽###SizeAll"},
+      {ImGuiLocKey_TableSizeAllDefault, "恢复默认列宽###SizeAll"},
+      {ImGuiLocKey_TableReset, "重置"},
+      {ImGuiLocKey_TableResetOrder, "恢复默认列顺序###ResetOrder"},
+      {ImGuiLocKey_TableResetVisibility, "恢复默认可见列###ResetVisibility"},
+      {ImGuiLocKey_WindowingMainMenuBar, "主菜单栏"},
+      {ImGuiLocKey_WindowingPopup, "弹出窗口"},
+      {ImGuiLocKey_WindowingUntitled, "未命名"},
+      {ImGuiLocKey_OpenLink_s, "打开“%s”"},
+      {ImGuiLocKey_CopyLink, "复制链接###CopyLink"},
+  };
+  ImGui::LocalizeRegisterEntries(translations, IM_ARRAYSIZE(translations));
   ImPlot::CreateContext();
   ImGuiIO& io = ImGui::GetIO();
   (void)io;
@@ -140,22 +155,22 @@ void CopyInitialDirIfNotExists(const std::string& dir_name,
 std::optional<std::string> InitializeAimForgeFolder(FileSystem* fs) {
   auto resources_path = fs->GetUserDataPath("resources");
   if (!CreateDirectories(resources_path)) {
-    return std::format("Unable to create folder \"{}\"", resources_path.string());
+    return std::format("无法创建文件夹“{}”", resources_path.string());
   }
 
   auto db_path = fs->GetUserDataPath("db");
   if (!CreateDirectories(db_path)) {
-    return std::format("Unable to create folder \"{}\"", db_path.string());
+    return std::format("无法创建文件夹“{}”", db_path.string());
   }
 
   auto db_backups_path = fs->GetUserDataPath("db/backups");
   if (!CreateDirectories(db_backups_path)) {
-    return std::format("Unable to create folder \"{}\"", db_backups_path.string());
+    return std::format("无法创建文件夹“{}”", db_backups_path.string());
   }
 
   auto bundles_path = fs->GetUserDataPath("bundles");
   if (!CreateDirectories(bundles_path)) {
-    return std::format("Unable to create folder \"{}\"", bundles_path.string());
+    return std::format("无法创建文件夹“{}”", bundles_path.string());
   }
 
   // Copy Default.pack.bin to bundles folder if it does not exist.
@@ -542,13 +557,13 @@ class ApplicationImpl : public Application {
 
     trace.Add("SDL_Init");
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)) {
-      return std::format("SDL initialization failed: {}", SDL_GetError());
+      return std::format("SDL 初始化失败： {}", SDL_GetError());
     }
 
     state_->initialization_times.audio.start = stopwatch.GetElapsedMicros();
     trace.Add("MIX_Init");
     if (!MIX_Init()) {
-      return std::format("SDL audio initialization failed: {}", SDL_GetError());
+      return std::format("SDL 音频初始化失败： {}", SDL_GetError());
     }
 
     trace.Add("MIX_CreateMixerDevice");
@@ -558,24 +573,24 @@ class ApplicationImpl : public Application {
 
     std::optional<Settings> settings_from_file;
     if (!ReadSettingsFile(settings_path_, &settings_from_file)) {
-      return std::format("Settings file is invalid: {}", settings_path_.string());
+      return std::format("设置文件无效： {}", settings_path_.string());
     }
 
     {
       auto display = SelectDisplay(settings_from_file);
       if (!display) {
-        return "Unable to find display";
+        return "找不到显示器";
       }
       display_ = *display;
 
       SDL_Rect bounds{};
       if (!SDL_GetDisplayBounds(display_.display_id, &bounds)) {
-        return std::format("Failed to get display bounds: {}", SDL_GetError());
+        return std::format("无法获取显示器边界： {}", SDL_GetError());
       }
 
       SDL_PropertiesID props = SDL_CreateProperties();
       if (props == 0) {
-        return std::format("Failed to create window properties: {}", SDL_GetError());
+        return std::format("无法创建窗口属性： {}", SDL_GetError());
       }
       SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_X_NUMBER, bounds.x);
       SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_Y_NUMBER, bounds.y);
@@ -588,7 +603,7 @@ class ApplicationImpl : public Application {
       sdl_window_ = SDL_CreateWindowWithProperties(props);
       SDL_DestroyProperties(props);
       if (sdl_window_ == nullptr) {
-        return std::format("Failed to create window: {}", SDL_GetError());
+        return std::format("无法创建窗口： {}", SDL_GetError());
       }
     }
 
@@ -609,12 +624,12 @@ class ApplicationImpl : public Application {
           nullptr);
     }
     if (gpu_device_ == nullptr) {
-      return std::format("Failed to create GPU device: {}", SDL_GetError());
+      return std::format("无法创建 GPU 设备： {}", SDL_GetError());
     }
 
     trace.Add("SDL_ClaimWindowForGPUDevice");
     if (!SDL_ClaimWindowForGPUDevice(gpu_device_, sdl_window_)) {
-      return std::format("Failed to claim window for GPU device: {}", SDL_GetError());
+      return std::format("无法将窗口绑定到 GPU 设备： {}", SDL_GetError());
     }
     EnableVsync();
 
@@ -629,13 +644,13 @@ class ApplicationImpl : public Application {
     if (use_usable_bounds) {
       SDL_Rect safe_area{};
       if (!SDL_GetDisplayUsableBounds(display_.display_id, &safe_area)) {
-        return std::format("Failed to get display usable bounds: {}", SDL_GetError());
+        return std::format("无法获取显示器可用区域： {}", SDL_GetError());
       }
       window_width_ = safe_area.w;
       window_height_ = safe_area.h;
     } else {
       if (!SDL_GetWindowSize(sdl_window_, &window_width_, &window_height_)) {
-        return std::format("Failed to get window size  : {}", SDL_GetError());
+        return std::format("无法获取窗口大小： {}", SDL_GetError());
       }
     }
 
@@ -713,7 +728,7 @@ class ApplicationImpl : public Application {
 
     auto settings_status = settings_manager_->Initialize();
     if (!settings_status.ok()) {
-      return "Unable to load settings.json";
+      return "无法加载 settings.json";
     }
 
     std::vector<std::filesystem::path> texture_dirs = {
@@ -722,12 +737,12 @@ class ApplicationImpl : public Application {
     };
     std::filesystem::path shader_dir = file_system_->GetBasePath("shaders/compiled");
     if (shader_dir.empty() || !PathExists(shader_dir)) {
-      return std::format("Compiled shader folder missing at \"{}\".", shader_dir.string());
+      return std::format("找不到已编译着色器目录“{}”。", shader_dir.string());
     }
     renderer_ = CreateRenderer(
         texture_dirs, shader_dir, screen_info(), msaa_sample_count_, gpu_device_, sdl_window_);
     if (!renderer_) {
-      return "Failed to initialize renderer.";
+      return "渲染器初始化失败。";
     }
 
     crosshair_renderer_ = std::make_unique<CrosshairRenderer>(
@@ -739,7 +754,7 @@ class ApplicationImpl : public Application {
     auto fonts_path = file_system_->GetBasePath("resources/fonts");
     font_manager_ = std::make_unique<FontManager>(fonts_path);
     if (!font_manager_->LoadFonts()) {
-      return std::format("Unable to load fonts from \"{}\"", fonts_path.string());
+      return std::format("无法从“{}”加载字体", fonts_path.string());
     }
 
     MaybeBackupAimDb(settings_manager_->GetCurrentSettings().db_backups());
@@ -848,24 +863,24 @@ class ApplicationImpl : public Application {
 
     auto add = [&](const std::string& line) { result += (line + "\n"); };
 
-    add(std::format("Version: {}", kAimForgeVersion));
+    add(std::format("版本： {}", kAimForgeVersion));
     add("");
 
     {
-      add(std::format("Display info ({})", display_.name));
+      add(std::format("显示器（{}）", display_.name));
 
-      add(std::format("Refresh rate: {}", display_.refresh_rate));
-      add(std::format("Display size: w={}, h={}", display_.width, display_.height));
+      add(std::format("刷新率： {}", display_.refresh_rate));
+      add(std::format("显示器尺寸： w={}, h={}", display_.width, display_.height));
 
       SDL_Rect safe_area{};
       if (SDL_GetDisplayUsableBounds(display_.display_id, &safe_area)) {
-        add(std::format("Display usable bounds: w={}, h={}, x={}, y={}",
+        add(std::format("显示器可用区域： w={}, h={}, x={}, y={}",
                         safe_area.w,
                         safe_area.h,
                         safe_area.x,
                         safe_area.y));
       } else {
-        add(std::format("Display usable bounds: unavailable ({})", SDL_GetError()));
+        add(std::format("显示器可用区域： 无法获取（{}）", SDL_GetError()));
       }
     }
 
@@ -875,42 +890,42 @@ class ApplicationImpl : public Application {
       int width = 0;
       int height = 0;
       if (SDL_GetWindowSize(sdl_window_, &width, &height)) {
-        add(std::format("Window size: w={}, h={}", width, height));
+        add(std::format("窗口尺寸： w={}, h={}", width, height));
       } else {
-        add(std::format("Window size: unavailable ({})", SDL_GetError()));
+        add(std::format("窗口尺寸： 无法获取（{}）", SDL_GetError()));
       }
 
       width = 0;
       height = 0;
       if (SDL_GetWindowSizeInPixels(sdl_window_, &width, &height)) {
-        add(std::format("Window size in pixels: w={}, h={}", width, height));
+        add(std::format("窗口像素尺寸： w={}, h={}", width, height));
       } else {
-        add(std::format("Window size in pixels: unavailable ({})", SDL_GetError()));
+        add(std::format("窗口像素尺寸： 无法获取（{}）", SDL_GetError()));
       }
 
-      add(std::format("Pixel density: {}", SDL_GetWindowPixelDensity(sdl_window_)));
+      add(std::format("像素密度： {}", SDL_GetWindowPixelDensity(sdl_window_)));
 
       SDL_Rect safe_area{};
       if (SDL_GetWindowSafeArea(sdl_window_, &safe_area)) {
-        add(std::format("Window safe area: w={}, h={}, x={}, y={}",
+        add(std::format("窗口安全区域： w={}, h={}, x={}, y={}",
                         safe_area.w,
                         safe_area.h,
                         safe_area.x,
                         safe_area.y));
       } else {
-        add(std::format("Window safe area: unavailable ({})", SDL_GetError()));
+        add(std::format("窗口安全区域： 无法获取（{}）", SDL_GetError()));
       }
     }
 
     add("");
 
-    add(std::format("MSAA sample count: {}", SampleCountToInt(msaa_sample_count_)));
+    add(std::format("MSAA 采样数： {}", SampleCountToInt(msaa_sample_count_)));
     const char* driver_name_ptr = SDL_GetGPUDeviceDriver(gpu_device_);
     std::string driver_name = driver_name_ptr != nullptr ? driver_name_ptr : "invalid";
-    add(std::format("GPU device driver: {}", driver_name));
+    add(std::format("GPU 驱动： {}", driver_name));
 
     add("");
-    add("Settings");
+    add("设置");
     add(MessageToJson(settings_manager_->GetCurrentSettings()));
 
     return result;
@@ -991,7 +1006,7 @@ std::unique_ptr<Application> CreateNewApplication() {
   auto maybe_error = application->InitializeWindow(stopwatch);
   if (maybe_error) {
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR,
-                             "FpsAimForge Window Initialization Error",
+                             "FpsAimForge 窗口初始化失败",
                              maybe_error->c_str(),
                              nullptr);
     return {};
@@ -1000,7 +1015,7 @@ std::unique_ptr<Application> CreateNewApplication() {
   maybe_error = application->InitializeCritical(stopwatch);
   if (maybe_error) {
     SDL_ShowSimpleMessageBox(
-        SDL_MESSAGEBOX_ERROR, "FpsAimForge Initialization Error", maybe_error->c_str(), nullptr);
+        SDL_MESSAGEBOX_ERROR, "FpsAimForge 初始化失败", maybe_error->c_str(), nullptr);
     return {};
   }
 

@@ -453,7 +453,7 @@ class ConfirmationDialog {
     std::optional<T> confirmed_result;
     ImGui::Text(text_);
 
-    float button_width = ImGui::CalcTextSize("OK").x + ImGui::GetStyle().FramePadding.x * 2.0f;
+    float button_width = ImGui::CalcTextSize(confirm_text.c_str()).x + ImGui::GetStyle().FramePadding.x * 2.0f;
     ImGui::SetCursorPosX((ImGui::GetWindowSize().x - button_width) * 0.5f);
 
     if (ImGui::Button(confirm_text.c_str())) {
@@ -461,7 +461,7 @@ class ConfirmationDialog {
       popup_.Close();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Cancel")) {
+    if (ImGui::Button("取消")) {
       popup_.Close();
     }
     popup_.End();

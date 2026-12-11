@@ -39,7 +39,7 @@
 namespace aim {
 namespace {
 
-constexpr const char* kDefaultNewScenarioName = "New Scenario";
+constexpr const char* kDefaultNewScenarioName = "新场景";
 
 class ImportScenarioDialog {
  public:
@@ -76,9 +76,9 @@ class ImportScenarioDialog {
     ImGui::TableNextColumn();
 
     if (selected_scenario_name_.empty()) {
-      ImGui::Text("No scenario to import");
+      ImGui::Text("没有可导入的场景");
     } else {
-      ImGui::TextFmt("Import from scenario \"{}\"", selected_scenario_name_);
+      ImGui::TextFmt("从场景“{}”导入", selected_scenario_name_);
     }
     auto import_def = app_.scenario_manager().GetEvaluatedScenarioDef(selected_scenario_name_);
 
@@ -86,11 +86,11 @@ class ImportScenarioDialog {
 
     if (import_def) {
       ScenarioDef result = current_def_;
-      if (ImGui::Button("Import all")) {
+      if (ImGui::Button("导入全部")) {
         popup_.Close();
         return *import_def;
       }
-      if (ImGui::Button("Import room")) {
+      if (ImGui::Button("导入房间")) {
         *result.mutable_room() = import_def->room();
         popup_.Close();
         return result;
@@ -100,14 +100,14 @@ class ImportScenarioDialog {
       std::optional<PtrField<TargetPlacementStrategy>> import_target_strat =
           GetTargetPlacementStrategyField(&(*import_def));
       if (current_target_strat && import_target_strat && import_target_strat->has()) {
-        if (ImGui::Button("Import target locations")) {
+        if (ImGui::Button("导入目标位置")) {
           *current_target_strat->get_mutable() = import_target_strat->get();
           popup_.Close();
           return result;
         }
       }
 
-      if (ImGui::Button("Import scenario type def")) {
+      if (ImGui::Button("导入场景类型设置")) {
         switch (import_def->type_case()) {
           case ScenarioDef::kStaticDef:
             *result.mutable_static_def() = import_def->static_def();
@@ -152,10 +152,10 @@ class ImportScenarioDialog {
         return result;
       }
       ImGui::SameLine();
-      ImGui::HelpMarker("Import just the scenario type definition like strafe, static, or bounce.");
+      ImGui::HelpMarker("仅导入场景类型的设置，例如变向、静止或弹跳。");
     }
 
-    if (ImGui::Button("Cancel")) {
+    if (ImGui::Button("取消")) {
       popup_.Close();
     }
 
@@ -204,7 +204,7 @@ class ScenarioEditorScreen : public UiScreen {
         }
       } else {
         notification_popup_.NotifyOpen(
-            std::format("Scenario \"{}\" does not exist.", opts.scenario_name));
+            std::format("场景“{}”不存在。", opts.scenario_name));
         exit_after_notification_ = true;
       }
     }
@@ -245,8 +245,8 @@ class ScenarioEditorScreen : public UiScreen {
 
   void MakeRelativeNameUniqueInBundle() {
     std::string candidate_name = name_.relative_name();
-    if (candidate_name != kDefaultNewScenarioName && !candidate_name.ends_with(" Copy")) {
-      candidate_name += " Copy";
+    if (candidate_name != kDefaultNewScenarioName && !candidate_name.ends_with(" 复制")) {
+      candidate_name += " 复制";
     }
     auto current_relative_names =
         app_.scenario_manager().GetAllRelativeNamesInBundle(name_.bundle_name());
@@ -278,20 +278,20 @@ class ScenarioEditorScreen : public UiScreen {
 
   void DrawSaveButtons() {
     ImVec2 button_size(char_x_ * 9, 0);
-    if (ImGui::Button(std::format("{} Play", icons::kPlayArrow), button_size)) {
+    if (ImGui::Button(std::format("{} 试玩", icons::kPlayArrow), button_size)) {
       PlayScenario();
     }
-    ImGui::HelpTooltip("Try playing the edited version of the scenario.", 0.4);
+    ImGui::HelpTooltip("试玩正在编辑的场景。", 0.4);
     ImGui::SameLine();
-    std::string save_text = is_new_scenario_ ? std::format("{} Create", icons::kSave)
-                                             : std::format("{} Update", icons::kSave);
+    std::string save_text = is_new_scenario_ ? std::format("{} 创建", icons::kSave)
+                                             : std::format("{} 更新", icons::kSave);
     if (ImGui::Button(save_text, button_size)) {
       if (SaveScenario()) {
         PopSelf();
       }
     }
     ImGui::SameLine();
-    if (ImGui::Button(std::format("{} Cancel", icons::kClear), button_size)) {
+    if (ImGui::Button(std::format("{} 取消", icons::kClear), button_size)) {
       PopSelf();
     }
   }
@@ -300,16 +300,16 @@ class ScenarioEditorScreen : public UiScreen {
     const char* advanced_menu_id = "advanced_menu";
     if (ImGui::BeginPopupContextItem(advanced_menu_id)) {
       if (!is_new_scenario_) {
-        if (ImGui::Selectable("Make new copy")) {
+        if (ImGui::Selectable("另存为副本")) {
           is_new_scenario_ = true;
           MakeRelativeNameUniqueInBundle();
         }
         ImGui::SameLine();
         ImGui::HelpMarker(
-            "Save the current changes in a new copy of the scenario leaving the original "
-            "unchanged.");
+            "将当前修改保存到新的场景副本中，"
+            "保留原场景。");
 
-        if (ImGui::Selectable("Copy as reference")) {
+        if (ImGui::Selectable("复制为引用")) {
           PopSelf();
           ScenarioEditorOptions opts;
           opts.scenario_name =
@@ -319,18 +319,18 @@ class ScenarioEditorScreen : public UiScreen {
           PushNextScreen(CreateScenarioEditorScreen(opts));
         }
         ImGui::SameLine();
-        ImGui::HelpMarker("Switch to making a new copy of the current scenario as a reference.");
+        ImGui::HelpMarker("创建一个引用当前场景的新副本。");
       }
 
-      if (ImGui::Selectable("Import Scenario")) {
+      if (ImGui::Selectable("导入场景")) {
         import_scenario_dialog_.NotifyOpen(def_);
       }
 
-      if (ImGui::Selectable("Import Json")) {
+      if (ImGui::Selectable("导入 JSON")) {
         import_from_json_dialog_.NotifyOpen("");
       }
 
-      if (ImGui::Selectable("View Json")) {
+      if (ImGui::Selectable("查看 JSON")) {
         view_json_dialog_.NotifyOpen(MessageToJson(def_));
       }
 
@@ -394,7 +394,7 @@ class ScenarioEditorScreen : public UiScreen {
         std::string def_str = imported_def.DebugString();
         def_ = imported_def;
       } else {
-        SetErrorMessage("Failed to parse provided json");
+        SetErrorMessage("无法解析输入的 JSON");
       }
     }
   }
@@ -449,14 +449,14 @@ class ScenarioEditorScreen : public UiScreen {
     DrawNameEntryInputs();
     ImGui::SpacedSeparator();
 
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Current play level")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("试玩等级")
                           .set_step(1, 2)
                           .set_is_optional()
                           .set_default(1)
                           .set_width(char_x_ * 8),
                       CreateOptionalFloatField(&current_level_));
     ImGui::SameLine();
-    ImGui::HelpMarker("The level to use when playing the scenario from the editor");
+    ImGui::HelpMarker("在编辑器中试玩场景时使用的等级");
     if (current_level_.has_value()) {
       ImGui::SameLine();
       if (ImGui::Button("1")) {
@@ -479,7 +479,7 @@ class ScenarioEditorScreen : public UiScreen {
 
     if (def_.has_reference_def()) {
       ImGui::InputInt(
-          ImGui::InputIntParams::WithLabelAsId("Duration")
+          ImGui::InputIntParams::WithLabelAsId("时长")
               .set_is_optional()
               .set_default(60)
               .set_min(5)
@@ -491,7 +491,7 @@ class ScenarioEditorScreen : public UiScreen {
         ImGui::TextDisabledFmt("{}", MaybeIntToString(referenced_scenario_->duration_seconds(), 1));
       }
     } else {
-      ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("Duration")
+      ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("时长")
                           .set_default(45)
                           .set_min(5)
                           .set_step(5, 5)
@@ -501,7 +501,7 @@ class ScenarioEditorScreen : public UiScreen {
 
     ImGui::SpacedSeparator();
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Scenario type");
+    ImGui::Text("场景类型");
     ImGui::SameLine();
 
     if (def_.type_case() == ScenarioDef::TYPE_NOT_SET) {
@@ -518,7 +518,7 @@ class ScenarioEditorScreen : public UiScreen {
 
     if (def_.has_reference_def()) {
       bool has_shot_type = def_.reference_def().has_shot_type();
-      ImGui::InputBool("Shot type", CreateBoolField(&has_shot_type));
+      ImGui::InputBool("射击类型", CreateBoolField(&has_shot_type));
       if (has_shot_type) {
         ImGui::Indent();
         DrawShotTypeEditor(*def_.mutable_reference_def()->mutable_shot_type());
@@ -528,7 +528,7 @@ class ScenarioEditorScreen : public UiScreen {
       }
     } else {
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Shot type");
+      ImGui::Text("射击类型");
       ImGui::SameLine();
       DrawShotTypeEditor(*def_.mutable_shot_type());
     }
@@ -551,14 +551,14 @@ class ScenarioEditorScreen : public UiScreen {
   }
 
   void DrawLevelsTab() {
-    if (!BeginMaybeEditedTabItem("Levels", def_.has_level_overrides())) {
+    if (!BeginMaybeEditedTabItem("等级", def_.has_level_overrides())) {
       return;
     }
     ImGui::BeginChild("LevelsTab");
 
     if (def_.has_reference_def()) {
       bool has_level_overrides = def_.has_level_overrides();
-      ImGui::InputBool("Override referenced scenario's levels?",
+      ImGui::InputBool("覆盖引用场景的等级设置？",
                        CreateBoolField(&has_level_overrides));
       ImGui::SpacedSeparator();
       if (has_level_overrides) {
@@ -571,7 +571,7 @@ class ScenarioEditorScreen : public UiScreen {
     } else {
       DrawOverridesEditor("LevelOverrides", def_.mutable_level_overrides(), /*is_levels=*/true);
       ImGui::SpacedSeparator();
-      if (ImGui::Button("Bake level")) {
+      if (ImGui::Button("应用等级参数")) {
         def_ = ApplyScenarioLevelOverrides(def_, bake_level_);
         bake_level_ = 0;
       }
@@ -580,7 +580,7 @@ class ScenarioEditorScreen : public UiScreen {
                         CreateFloatField(&bake_level_));
       ImGui::SameLine();
       ImGui::HelpMarker(
-          "Fully evaluate the specified level updating values within the scenario being edited.");
+          "计算指定等级的所有参数，并用计算结果更新当前场景。");
 
       if (IsDefaultInstance(def_.level_overrides())) {
         def_.clear_level_overrides();
@@ -595,13 +595,13 @@ class ScenarioEditorScreen : public UiScreen {
     bool is_ref = def_.has_reference_def();
     bool has_description =
         is_ref ? def_.reference_def().has_description() : !def_.description().empty();
-    if (!BeginMaybeEditedTabItem("Description", has_description)) {
+    if (!BeginMaybeEditedTabItem("说明", has_description)) {
       return;
     }
     ImGui::BeginChild("DescriptionTab");
     if (is_ref) {
       bool has_desc = def_.reference_def().has_description();
-      ImGui::InputBool("Override referenced scenario's description?", CreateBoolField(&has_desc));
+      ImGui::InputBool("覆盖引用场景的说明？", CreateBoolField(&has_desc));
       ImGui::SpacedSeparator();
       if (has_desc) {
         auto available_size = ImGui::GetContentRegionAvail();
@@ -632,7 +632,7 @@ class ScenarioEditorScreen : public UiScreen {
     DrawDescriptionTab();
 
     if (!def_.has_reference_def()) {
-      if (ImGui::TabItemButton("Room")) {
+      if (ImGui::TabItemButton("房间")) {
         editing_room_ = true;
       }
     }
@@ -651,7 +651,7 @@ class ScenarioEditorScreen : public UiScreen {
     ImGui::Spacing();
     if (ImGui::BeginTabBar("MiddleTabBar")) {
       if (def_.has_reference_def()) {
-        if (ImGui::BeginTabItem("Reference")) {
+        if (ImGui::BeginTabItem("引用")) {
           ImGui::BeginChild("ReferenceContent");
           ImGui::Spacing();
           std::string error_message;
@@ -678,15 +678,15 @@ class ScenarioEditorScreen : public UiScreen {
       return;
     }
 
-    if (BeginMaybeEditedTabItem("Target location", strat->has())) {
+    if (BeginMaybeEditedTabItem("目标位置", strat->has())) {
       ImGui::BeginChild("TargetLocationContent");
 
       bool use_target_placement = strat->has();
       bool changed =
-          ImGui::InputBool("Set initial target location", CreateBoolField(&use_target_placement));
+          ImGui::InputBool("设置目标初始位置", CreateBoolField(&use_target_placement));
       ImGui::SpacedSeparator();
       if (use_target_placement) {
-        DrawTargetPlacementStrategyEditor("Placement", strat->get_mutable());
+        DrawTargetPlacementStrategyEditor("放置方式", strat->get_mutable());
       } else if (changed) {
         strat->clear();
       }
@@ -696,7 +696,7 @@ class ScenarioEditorScreen : public UiScreen {
   }
 
   void DrawTargetTab(ScenarioDef& def) {
-    if (ImGui::BeginTabItem("Target")) {
+    if (ImGui::BeginTabItem("目标")) {
       ImGui::BeginChild("TargetContent");
       ImGui::Spacing();
       DrawTargetEditor(def);
@@ -707,18 +707,18 @@ class ScenarioEditorScreen : public UiScreen {
   }
 
   void DrawOverridesTab() {
-    if (BeginMaybeEditedTabItem("Overrides", !IsDefaultInstance(def_.overrides()))) {
+    if (BeginMaybeEditedTabItem("参数覆盖", !IsDefaultInstance(def_.overrides()))) {
       ImGui::BeginChild("OverridesTab");
 
-      DrawOverridesEditor("Overrides", def_.mutable_overrides());
+      DrawOverridesEditor("参数覆盖", def_.mutable_overrides());
 
       if (!def_.has_reference_def()) {
         ImGui::SpacedSeparator();
-        if (ImGui::Button("Bake")) {
+        if (ImGui::Button("应用")) {
           def_ = ApplyScenarioOverrides(def_);
         }
         ImGui::SameLine();
-        ImGui::HelpMarker("Apply and remove the overrides.");
+        ImGui::HelpMarker("将覆盖值写入场景，然后清空覆盖项。");
       }
 
       ImGui::EndChild();
@@ -746,7 +746,7 @@ class ScenarioEditorScreen : public UiScreen {
 
   void DrawComparisonTab() {
     ImGui::IdGuard cid("ComparisonTab");
-    if (!ImGui::BeginTabItem("Compare")) {
+    if (!ImGui::BeginTabItem("对比")) {
       return;
     }
     ImGui::BeginChild("CompareContainer", ImVec2(0, 0));
@@ -756,13 +756,13 @@ class ScenarioEditorScreen : public UiScreen {
     });
 
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Scenario");
+    ImGui::Text("场景");
     ImGui::SameLine();
     ScenarioSearchInput(app_, &comparison_scenario_);
     auto maybe_compare_def = app_.scenario_manager().GetEvaluatedScenarioDef(comparison_scenario_);
     if (!maybe_compare_def) {
       if (comparison_scenario_.empty()) {
-        ImGui::TextDisabled("Enter name of a different scenario to view definition and compare.");
+        ImGui::TextDisabled("输入另一个场景的名称，查看并对比其设置。");
       }
       return;
     }
@@ -780,7 +780,7 @@ class ScenarioEditorScreen : public UiScreen {
   bool SaveScenario() {
     absl::StripAsciiWhitespace(name_.mutable_relative_name());
     if (name_.bundle_name().size() == 0 || name_.relative_name().size() == 0) {
-      SetErrorMessage("Missing scenario name");
+      SetErrorMessage("请输入场景名称");
       return false;
     }
 
@@ -788,8 +788,8 @@ class ScenarioEditorScreen : public UiScreen {
     if (name_info.HasDynamicSuffix()) {
       name_info.base_name = "";
       SetErrorMessage(
-          std::format("Unable to save names ending in 'L#' or '#cm'. These are reserved dynamic "
-                      "endings. Invalid ending \"{}\"",
+          std::format("无法保存以 L# 或 #cm 结尾的名称，这些后缀用于动态生成变体。"
+                      "无效后缀为“{}”。",
                       absl::StripLeadingAsciiWhitespace(name_info.GetFullName())));
       return false;
     }
@@ -802,7 +802,7 @@ class ScenarioEditorScreen : public UiScreen {
       // Make sure new name is not taken.
       auto existing_scenario_with_name = mgr.GetScenario(name_.full_name());
       if (existing_scenario_with_name.has_value()) {
-        SetErrorMessage(std::format("Scenario \"{}\" already exists", name_.full_name()));
+        SetErrorMessage(std::format("场景“{}”已存在", name_.full_name()));
         return false;
       }
     }
@@ -817,7 +817,7 @@ class ScenarioEditorScreen : public UiScreen {
 
     mgr.UpdateScenario(name_.full_name(), def_);
     if (!app_.bundle_manager().SaveDirtyBundles()) {
-      SetErrorMessage("Unable to save bundle to disk.");
+      SetErrorMessage("无法将资源包保存到磁盘。");
       return false;
     }
 
@@ -845,8 +845,8 @@ class ScenarioEditorScreen : public UiScreen {
 
     ImGui::SetNextWindowPos(ImVec2(char_x_ * 0.3, (app_.screen_info().height - height) / 2.0));
     ImGui::SetNextWindowSize(ImVec2(width, height));
-    if (ImGui::Begin("Room", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove)) {
-      if (ImGui::Button(std::format("{} Back to editor", icons::kArrowBack))) {
+    if (ImGui::Begin("房间", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove)) {
+      if (ImGui::Button(std::format("{} 返回编辑器", icons::kArrowBack))) {
         editing_room_ = false;
       }
       ImGui::SameLine();
@@ -863,14 +863,14 @@ class ScenarioEditorScreen : public UiScreen {
             }
           } else {
             SetErrorMessage(
-                std::format("Could not read room for \"{}\".", import_result.selected_objects[0]));
+                std::format("无法读取“{}”的房间。", import_result.selected_objects[0]));
           }
         }
       }
-      if (ImGui::Button(std::format("{} Import", icons::kDownload))) {
+      if (ImGui::Button(std::format("{} 导入", icons::kDownload))) {
         import_room_dialog_->NotifyOpen();
       }
-      ImGui::HelpTooltip("Import room from another scenario.");
+      ImGui::HelpTooltip("从另一个场景导入房间。");
       ImGui::SpacedSeparator();
       if (def_.has_reference_def()) {
         DrawRoomEditorInputs(*def_.mutable_reference_def()->mutable_room(), &camera_updates_);
@@ -931,7 +931,7 @@ class ScenarioEditorScreen : public UiScreen {
       auto base_scenario =
           app_.scenario_manager().GetEvaluatedScenarioDef(def_.reference_def().scenario_name());
       if (!base_scenario) {
-        SetErrorMessage(std::format("Unable to find referenced scenario \"{}\"",
+        SetErrorMessage(std::format("找不到引用的场景“{}”",
                                     def_.reference_def().scenario_name()));
         return;
       }

@@ -39,7 +39,7 @@ class AddBundlePackDialog {
 
     std::optional<std::string> added_name;
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Bundle pack name");
+    ImGui::Text("合集名称");
     ImGui::SameLine();
     ImGui::InputText("##BundlePackNameInput", &bundle_pack_name_);
     absl::StripAsciiWhitespace(&bundle_pack_name_);
@@ -51,13 +51,13 @@ class AddBundlePackDialog {
     if (is_invalid) {
       ImGui::BeginDisabled();
       if (name_taken) {
-        ImGui::TextFmt("Bundle pack \"{}\" already exists", bundle_pack_name_);
+        ImGui::TextFmt("合集“{}”已存在", bundle_pack_name_);
       } else if (invalid_name) {
-        ImGui::Text("Invalid bundle pack name");
+        ImGui::Text("合集名称无效");
       }
     }
 
-    if (ImGui::Button("Add")) {
+    if (ImGui::Button("添加")) {
       popup_.Close();
       return bundle_pack_name_;
     }
@@ -65,7 +65,7 @@ class AddBundlePackDialog {
       ImGui::EndDisabled();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Cancel")) {
+    if (ImGui::Button("取消")) {
       popup_.Close();
     }
 
@@ -96,7 +96,7 @@ class AddBundleDialog {
 
     std::optional<std::string> added_name;
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Bundle name");
+    ImGui::Text("资源包名称");
     ImGui::SameLine();
     ImGui::InputText("##BundleNameInput", &bundle_name_);
 
@@ -109,14 +109,14 @@ class AddBundleDialog {
 
     if (!bundle_name_.empty() && !is_valid) {
       if (name_taken) {
-        ImGui::TextFmt("Bundle name \"{}\" already exists", bundle_name_);
+        ImGui::TextFmt("资源包“{}”已存在", bundle_name_);
       } else {
-        ImGui::TextFmt("Bundle name \"{}\" is invalid. Can only contains letters, numbers, and _",
+        ImGui::TextFmt("资源包名称“{}”无效，只能包含英文字母、数字和下划线",
                        bundle_name_);
       }
     }
 
-    if (ImGui::Button(bundle_to_copy_ ? "Copy" : "Add")) {
+    if (ImGui::Button(bundle_to_copy_ ? "复制" : "添加")) {
       BundleInfo info;
       info.set_bundle_name(bundle_name_);
       app.bundle_manager().UpdateBundleInfo(info);
@@ -132,7 +132,7 @@ class AddBundleDialog {
       ImGui::EndDisabled();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Cancel")) {
+    if (ImGui::Button("取消")) {
       popup_.Close();
     }
 
@@ -162,7 +162,7 @@ class UpdateBundlePackInfoDialog {
     auto cleanup = absl::MakeCleanup([this]() { popup_.End(); });
 
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Bundle pack name");
+    ImGui::Text("合集名称");
     ImGui::SameLine();
     ImGui::InputText("##BundlePackNameInput", info_.mutable_bundle_pack_name());
 
@@ -175,19 +175,19 @@ class UpdateBundlePackInfoDialog {
 
     std::string repo_name = GetGithubRepoNameFromUrl(info_.source_url());
     if (!repo_name.empty()) {
-      ImGui::InputBool("Automatically check for updates",
+      ImGui::InputBool("自动检查更新",
                        PROTO_BOOL_FIELD(BundlePackInfo, &info_, automatically_check_for_updates));
     } else {
       info_.clear_automatically_check_for_updates();
     }
 
-    ImGui::InputBool("Archived", PROTO_BOOL_FIELD(BundlePackInfo, &info_, archived));
+    ImGui::InputBool("已归档", PROTO_BOOL_FIELD(BundlePackInfo, &info_, archived));
     ImGui::SameLine();
-    ImGui::HelpMarker("Bundle pack will not be loaded");
+    ImGui::HelpMarker("此合集将不会加载");
 
     ImGui::SpacedSeparator();
 
-    if (ImGui::Button("Save")) {
+    if (ImGui::Button("保存")) {
       std::string error_msg = Save();
       if (!error_msg.empty()) {
         notification_popup_.NotifyOpen(error_msg);
@@ -196,7 +196,7 @@ class UpdateBundlePackInfoDialog {
       }
     }
     ImGui::SameLine();
-    if (ImGui::Button("Cancel")) {
+    if (ImGui::Button("取消")) {
       popup_.Close();
     }
   }
@@ -205,20 +205,20 @@ class UpdateBundlePackInfoDialog {
   std::string Save() {
     absl::StripAsciiWhitespace(info_.mutable_bundle_pack_name());
     if (info_.bundle_pack_name().empty()) {
-      return "Missing name";
+      return "请输入名称";
     }
     if (!IsValidBundlePackName(info_.bundle_pack_name())) {
-      return "Invalid bundle pack name";
+      return "合集名称无效";
     }
     if (!info_.source_url().empty() && !IsValidBrowserUrl(info_.source_url())) {
-      return "URL must be a valid http:// or https:// URL";
+      return "请输入以 http:// 或 https:// 开头的有效网址";
     }
 
     bool name_changed = original_info_.bundle_pack_name() != info_.bundle_pack_name();
     if (name_changed) {
       auto existing_pack = app_.bundle_manager().GetBundlePackInfo(info_.bundle_pack_name());
       if (existing_pack) {
-        return std::format("Bundle pack \"{}\" already exists", info_.bundle_pack_name());
+        return std::format("合集“{}”已存在", info_.bundle_pack_name());
       }
       auto base_path = app_.file_system().GetUserDataPath("bundles");
       auto source_file =
@@ -226,13 +226,13 @@ class UpdateBundlePackInfoDialog {
       auto target_file =
           ResolveFileUnderDirectory(base_path, info_.bundle_pack_name() + ".pack.bin");
       if (!target_file) {
-        return "Invalid bundle pack name";
+        return "合集名称无效";
       }
       if (source_file && PathExists(*source_file)) {
         std::error_code ec;
         std::filesystem::rename(*source_file, *target_file, ec);
         if (ec) {
-          return "Failed to rename existing bundle file";
+          return "无法重命名已有的资源包文件";
         }
       }
     }
@@ -258,7 +258,7 @@ class BundleUiComponentImpl : public BundleUiComponent {
   void Show() override {
     ImGui::IdGuard cid("BundleUiComponent");
 
-    auto to_delete = delete_confirmation_dialog_.Draw("Delete");
+    auto to_delete = delete_confirmation_dialog_.Draw("删除");
     if (to_delete) {
       screen_.app().bundle_manager().DeleteBundle(*to_delete);
       selected_bundle_name_ = "";
@@ -287,7 +287,7 @@ class BundleUiComponentImpl : public BundleUiComponent {
 
       ImGui::Spacing();
 
-      if (ImGui::Button(std::format("{} Bundle", icons::kAdd))) {
+      if (ImGui::Button(std::format("{} 资源包", icons::kAdd))) {
         add_dialog_.NotifyOpen({});
       }
 
@@ -323,7 +323,7 @@ class BundleUiComponentImpl : public BundleUiComponent {
     }
 
     ImGui::Spacing();
-    if (ImGui::Button(std::format("{} Bundle pack", icons::kAdd))) {
+    if (ImGui::Button(std::format("{} 合集", icons::kAdd))) {
       add_pack_dialog_.NotifyOpen();
     }
     ImGui::SpacedSeparator();
@@ -341,7 +341,7 @@ class BundleUiComponentImpl : public BundleUiComponent {
 
   void DrawBundlePackRightPanel() {
     ImGui::IdGuard cid("BundlePackRightPanel");
-    auto to_delete = delete_pack_confirmation_dialog_.Draw("Delete");
+    auto to_delete = delete_pack_confirmation_dialog_.Draw("删除");
     if (to_delete) {
       app_.bundle_manager().DeleteBundlePack(*to_delete);
       selected_bundle_pack_name_ = kDefaultBundlePackName;
@@ -357,7 +357,7 @@ class BundleUiComponentImpl : public BundleUiComponent {
     BundlePackInfo info = *pack;
     bool open_edit = false;
     ImGui::AlignTextToFramePadding();
-    ImGui::TextFmt("Bundle pack name: {}", info.bundle_pack_name());
+    ImGui::TextFmt("合集名称：{}", info.bundle_pack_name());
 
     ImGui::AlignTextToFramePadding();
     ImGui::Text("URL");
@@ -376,26 +376,26 @@ class BundleUiComponentImpl : public BundleUiComponent {
     if (!valid_url) {
       ImGui::EndDisabled();
     } else {
-      ImGui::HelpTooltip("Open url in browser");
+      ImGui::HelpTooltip("在浏览器中打开链接");
     }
 
     std::string repo_name = GetGithubRepoNameFromUrl(info.source_url());
     if (!repo_name.empty()) {
       if (ImGui::InputBool(
-              "Automatically check for updates",
+              "自动检查更新",
               PROTO_BOOL_FIELD(BundlePackInfo, &info, automatically_check_for_updates))) {
         open_edit = true;
       }
     }
 
-    if (ImGui::InputBool("Archived", PROTO_BOOL_FIELD(BundlePackInfo, &info, archived))) {
+    if (ImGui::InputBool("已归档", PROTO_BOOL_FIELD(BundlePackInfo, &info, archived))) {
       open_edit = true;
     }
     ImGui::SameLine();
-    ImGui::HelpMarker("Bundle pack will not be loaded");
+    ImGui::HelpMarker("此合集将不会加载");
 
     if (info.bundle_names_size() > 0) {
-      ImGui::Text("Bundles");
+      ImGui::Text("资源包");
       ImGui::Indent();
       for (const std::string& bundle_name : info.bundle_names()) {
         ImGui::Text(bundle_name);
@@ -405,12 +405,12 @@ class BundleUiComponentImpl : public BundleUiComponent {
 
     ImGui::SpacedSeparator();
 
-    if (ImGui::Button(std::format("{} Edit", icons::kEdit))) {
+    if (ImGui::Button(std::format("{} 编辑", icons::kEdit))) {
       open_edit = true;
     }
 
     if (!info.source_url().empty()) {
-      if (ImGui::Button(std::format("{} Download update", icons::kDownload))) {
+      if (ImGui::Button(std::format("{} 下载更新", icons::kDownload))) {
         BundlePackUpdateDialog::Item item;
         item.bundle_pack_name = info.bundle_pack_name();
         item.url = info.source_url();
@@ -422,7 +422,7 @@ class BundleUiComponentImpl : public BundleUiComponent {
     ImGui::SpacedSeparator();
 
     if (is_default_pack) {
-      if (ImGui::Button(std::format("{} Reset default pack", icons::kRefresh))) {
+      if (ImGui::Button(std::format("{} 还原默认合集", icons::kRefresh))) {
         auto src_dir = app_.file_system().GetBasePath("resources/bundles");
         auto dest_dir = app_.file_system().GetUserDataPath("bundles");
         if (!src_dir.empty() && !dest_dir.empty()) {
@@ -435,7 +435,7 @@ class BundleUiComponentImpl : public BundleUiComponent {
                                   std::filesystem::copy_options::overwrite_existing,
                                   ec);
             if (ec) {
-              Logger::get()->warn("Failed to reset default pack: {}", ec.message());
+              Logger::get()->warn("无法还原默认合集：{}", ec.message());
             } else {
               app_.bundle_manager().LoadBundlesFromDisk();
             }
@@ -443,11 +443,11 @@ class BundleUiComponentImpl : public BundleUiComponent {
         }
       }
       ImGui::SameLine();
-      ImGui::HelpMarker("Reset Default.pack.bin to version shipped with application binary.");
+      ImGui::HelpMarker("已将 Default.pack.bin 还原为程序自带的版本。");
     } else {
-      if (ImGui::Button(std::format("{} Delete", icons::kDelete))) {
+      if (ImGui::Button(std::format("{} 删除", icons::kDelete))) {
         delete_pack_confirmation_dialog_.NotifyOpen(
-            std::format("Delete \"{}\"?", info.bundle_pack_name()), info.bundle_pack_name());
+            std::format("删除“{}”？", info.bundle_pack_name()), info.bundle_pack_name());
       }
     }
 
@@ -463,23 +463,23 @@ class BundleUiComponentImpl : public BundleUiComponent {
   }
 
   void DrawOpenBundlesFolderButton() {
-    if (ImGui::Button(std::format("{} Folder", icons::kOpenInNew))) {
+    if (ImGui::Button(std::format("{} 文件夹", icons::kOpenInNew))) {
       OpenFolderInExplorer(app_.file_system().GetUserDataPath("bundles"));
     }
-    ImGui::HelpTooltip("Open bundles folder in file explorer");
+    ImGui::HelpTooltip("在文件管理器中打开资源包文件夹");
   }
 
   void DrawSelectedBundle() {
     auto maybe_bundle_info = app_.bundle_manager().GetBundleInfo(selected_bundle_name_);
     if (!maybe_bundle_info) {
-      ImGui::Text("Could not find bundle: %s", selected_bundle_name_.c_str());
+      ImGui::Text("找不到资源包：%s", selected_bundle_name_.c_str());
       return;
     }
     BundleInfo info = *maybe_bundle_info;
     LoadedBundleDetails details =
         app_.bundle_manager().GetLoadedBundleDetails(selected_bundle_name_);
 
-    ImGui::Text("Bundle name: %s", selected_bundle_name_.c_str());
+    ImGui::Text("资源包名称：%s", selected_bundle_name_.c_str());
 
     bool need_update = false;
     bool reload_bundles_from_disk = false;
@@ -493,7 +493,7 @@ class BundleUiComponentImpl : public BundleUiComponent {
     } else {
       bool readonly = info.readonly();
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Readonly");
+      ImGui::Text("只读");
       ImGui::SameLine();
       if (ImGui::Checkbox("##ReadonlyInput", &readonly)) {
         info.set_readonly(readonly);
@@ -502,7 +502,7 @@ class BundleUiComponentImpl : public BundleUiComponent {
 
       bool archived = info.archived();
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Archived");
+      ImGui::Text("已归档");
       ImGui::SameLine();
       if (ImGui::Checkbox("##ArchivedInput", &archived)) {
         info.set_archived(archived);
@@ -510,29 +510,29 @@ class BundleUiComponentImpl : public BundleUiComponent {
         reload_bundles_from_disk = true;
       }
       ImGui::SameLine();
-      ImGui::HelpMarker("Bundle will not be loaded");
+      ImGui::HelpMarker("此资源包将不会加载");
     }
 
     ImGui::SpacedSeparator();
 
     CachedBundleDetails cached_details = GetBundleDetails(selected_bundle_name_);
-    ImGui::TextFmt("{} scenarios", cached_details.num_scenarios);
+    ImGui::TextFmt("{} 个场景", cached_details.num_scenarios);
     if (cached_details.num_playlists > 0) {
-      ImGui::TextFmt("{} playlists", cached_details.num_playlists);
+      ImGui::TextFmt("{} 个训练列表", cached_details.num_playlists);
     }
 
     bool can_delete = details.loaded_from_file || details.loaded_from_bundle_pack.empty();
     if (details.bundle_packs.size() > 0) {
       ImGui::SpacedSeparator();
       if (can_delete) {
-        ImGui::TextFmt("Loaded from bundle file \"{}.bundle.json\"", selected_bundle_name_);
+        ImGui::TextFmt("来自资源包文件“{}.bundle.json”", selected_bundle_name_);
       } else {
-        ImGui::TextFmt("Loaded from bundle pack \"{}\"", details.loaded_from_bundle_pack);
+        ImGui::TextFmt("来自合集“{}”", details.loaded_from_bundle_pack);
       }
 
       ImGui::SpacedSeparator();
       ImGui::AlignTextToFramePadding();
-      ImGui::TextFmt("Explicit bundle pack: {}", info.bundle_pack_name());
+      ImGui::TextFmt("指定的合集：{}", info.bundle_pack_name());
       if (!info.bundle_pack_name().empty()) {
         ImGui::SameLine();
         if (ImGui::ClearButton("ClearExplicitBundlePack")) {
@@ -542,12 +542,12 @@ class BundleUiComponentImpl : public BundleUiComponent {
       }
       ImGui::SameLine();
       ImGui::HelpMarker(
-          "Specify the bundle pack the bundle should be loaded from when it exists in multiple "
-          "packs. The bundle will only be loaded from this specific pack or an explicit "
-          "bundle.json file");
+          "当多个合集中有同名资源包时，可在此指定来源。"
+          "只从指定的合集或单独的 "
+          "bundle.json 文件加载。");
 
       if (details.bundle_packs.size() > 0) {
-        ImGui::Text("Select explicit bundle pack");
+        ImGui::Text("指定来源合集");
         ImGui::Indent();
         ImGui::LoopId loop_id;
         for (const std::string& pack : details.bundle_packs) {
@@ -563,7 +563,7 @@ class BundleUiComponentImpl : public BundleUiComponent {
 
     ImGui::SpacedSeparator();
 
-    if (ImGui::Button(std::format("{} Copy", icons::kContentCopy))) {
+    if (ImGui::Button(std::format("{} 复制", icons::kContentCopy))) {
       add_dialog_.NotifyOpen(selected_bundle_name_);
     }
     DrawOpenBundlesFolderButton();
@@ -572,12 +572,12 @@ class BundleUiComponentImpl : public BundleUiComponent {
 
     if (can_delete) {
       if (ImGui::Button(
-              std::format("{} Delete \"{}.bundle.json\"", icons::kDelete, selected_bundle_name_))) {
-        delete_confirmation_dialog_.NotifyOpen(std::format("Delete \"{}\"?", selected_bundle_name_),
+              std::format("{} 删除“{}.bundle.json”", icons::kDelete, selected_bundle_name_))) {
+        delete_confirmation_dialog_.NotifyOpen(std::format("删除“{}”？", selected_bundle_name_),
                                                selected_bundle_name_);
       }
     } else {
-      ImGui::TextFmt("Loaded from bundle pack \"{}\"", details.loaded_from_bundle_pack);
+      ImGui::TextFmt("来自合集“{}”", details.loaded_from_bundle_pack);
     }
 
     if (need_update) {
@@ -600,11 +600,11 @@ class BundleUiComponentImpl : public BundleUiComponent {
       if (bundle.archived()) {
         ImGui::SameLine();
         ImGui::Text("%s", icons::kArchive);
-        ImGui::HelpTooltip("Archived", 0.5);
+        ImGui::HelpTooltip("已归档", 0.5);
       } else if (bundle.readonly()) {
         ImGui::SameLine();
         ImGui::Text("%s", icons::kEditOff);
-        ImGui::HelpTooltip("Readonly", 0.5);
+        ImGui::HelpTooltip("只读", 0.5);
       }
 
       const LoadedBundleDetails& details =
@@ -614,7 +614,7 @@ class BundleUiComponentImpl : public BundleUiComponent {
         ImGui::SameLine();
         ImGui::Text("%s", icons::kTextSnippet);
         ImGui::HelpTooltip(
-            std::format("Bundle loaded from \"{}.bundle.json\"", bundle.bundle_name()), 0.5);
+            std::format("已从“{}.bundle.json”加载资源包", bundle.bundle_name()), 0.5);
       }
     }
   }

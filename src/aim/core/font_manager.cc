@@ -87,6 +87,17 @@ bool FontManager::LoadFonts() {
     return false;
   }
 
+  const auto chinese_font_path = (fonts_path_ / "DroidSansFallbackFull.ttf").string();
+  ImFontConfig fallback;
+  fallback.MergeMode = true;
+  for (ImFont* font : {default_font_, medium_font_, large_font_,
+                       default_bold_font_, medium_bold_font_, large_bold_font_}) {
+    fallback.DstFont = font;
+    if (!io.Fonts->AddFontFromFileTTF(chinese_font_path.c_str(), 0.0f, &fallback)) {
+      Logger::get()->error("Unable to load Chinese fallback font from: {}", chinese_font_path);
+      return false;
+    }
+  }
   return true;
 }
 

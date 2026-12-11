@@ -110,7 +110,7 @@ class GuideViewer {
         app_.playlist_manager().SetCurrentPlaylist(playlist);
         bool exists = app_.playlist_manager().GetPlaylist(playlist).has_value();
         if (!exists) {
-          notification_popup_.NotifyOpen(std::format("Playlist \"{}\" does not exist.", playlist));
+          notification_popup_.NotifyOpen(std::format("训练列表“{}”不存在。", playlist));
         }
       }
 
@@ -146,7 +146,7 @@ class GuideViewer {
       if (ImGui::Selectable(std::format("{} {}", icons::kMap, guide))) {
         bool exists = app_.guide_manager().GetGuide(guide).has_value();
         if (!exists) {
-          notification_popup_.NotifyOpen(std::format("Guide \"{}\" does not exist.", guide));
+          notification_popup_.NotifyOpen(std::format("指南“{}”不存在。", guide));
         } else {
           result->selected_guide = guide;
         }
@@ -229,7 +229,7 @@ class GuidesComponentImpl : public GuidesComponent {
       ImGui::TableNextColumn();
       ImGui::BeginChild("GuideBrowserColumn");
       ImGui::Spacing();
-      if (ImGui::Button(std::format("{} Guide", icons::kAdd))) {
+      if (ImGui::Button(std::format("{} 指南", icons::kAdd))) {
         GuideEditorOptions opts;
         opts.name = "";
         opts.is_new_guide = true;
@@ -298,7 +298,7 @@ class GuidesComponentImpl : public GuidesComponent {
       if (ImGui::SelectableButton(icons::kArrowBack)) {
         *go_back = true;
       }
-      ImGui::HelpTooltip("Back to last guide");
+      ImGui::HelpTooltip("返回上一个指南");
       ImGui::SameLine();
     }
     ImGui::AlignTextToFramePadding();
@@ -310,19 +310,19 @@ class GuidesComponentImpl : public GuidesComponent {
       bool is_readonly = name_info.IsUnderlyingItemReadonly() ||
                          app_.bundle_manager().IsBundleReadonly(GetBundleName(guide->name));
       if (!is_readonly) {
-        if (ImGui::Selectable(std::format("{} Edit", icons::kEdit))) {
+        if (ImGui::Selectable(std::format("{} 编辑", icons::kEdit))) {
           GuideEditorOptions opts;
           opts.name = guide->name;
           app_.PushNextScreen(CreateGuideEditorScreen(opts));
         }
       }
-      if (ImGui::Selectable(std::format("{} Copy", icons::kContentCopy))) {
+      if (ImGui::Selectable(std::format("{} 复制", icons::kContentCopy))) {
         CopyGuide(guide->name, app_);
       }
-      if (ImGui::Selectable(std::format("{} Select variation", icons::kTune))) {
+      if (ImGui::Selectable(std::format("{} 选择变体", icons::kTune))) {
         select_variation_dialog_.NotifyOpen(guide->name);
       }
-      if (ImGui::Selectable(std::format("{} Clear variation", icons::kClear))) {
+      if (ImGui::Selectable(std::format("{} 清除变体", icons::kClear))) {
         NameInfo clear_name = GetNameInfo(guide->name);
         app_.guide_manager().SetCurrentGuide(clear_name.base_name);
         app_.history_manager().UpdateRecentView(ObjectType::GUIDE, clear_name.base_name);

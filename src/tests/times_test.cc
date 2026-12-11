@@ -16,30 +16,30 @@ TEST(TimesTest, GetHowLongAgoString) {
   i64 day = hour * 24;
   i64 week = day * 7;
 
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, minute), StrEq("1 minute ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 59), StrEq("Just now"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 2 * minute), StrEq("2 minutes ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, hour), StrEq("1 hour ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 1.5 * hour), StrEq("1 hour ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 2 * hour), StrEq("2 hours ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, day), StrEq("1 day ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 2 * day), StrEq("2 days ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 6 * day + hour * 14), StrEq("6 days ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 7 * day), StrEq("1 week ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 13 * day), StrEq("1 week ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 14 * day), StrEq("2 weeks ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 30 * day), StrEq("4 weeks ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 50 * day), StrEq("7 weeks ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 50 * day), StrEq("7 weeks ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 56 * day), StrEq("8 weeks ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 10 * week), StrEq("2 months ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 45 * week), StrEq("10 months ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 40 * week), StrEq("9 months ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 30 * week), StrEq("6 months ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 52 * week), StrEq("11 months ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 366 * day), StrEq("1 year ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 368 * day), StrEq("1 year ago"));
-  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 72 * week), StrEq("1.3 years ago"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, minute), StrEq("1 分钟前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 59), StrEq("刚刚"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 2 * minute), StrEq("2 分钟前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, hour), StrEq("1 小时前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 1.5 * hour), StrEq("1 小时前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 2 * hour), StrEq("2 小时前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, day), StrEq("1 天前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 2 * day), StrEq("2 天前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 6 * day + hour * 14), StrEq("6 天前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 7 * day), StrEq("1 周前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 13 * day), StrEq("1 周前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 14 * day), StrEq("2 周前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 30 * day), StrEq("4 周前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 50 * day), StrEq("7 周前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 50 * day), StrEq("7 周前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 56 * day), StrEq("8 周前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 10 * week), StrEq("2 个月前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 45 * week), StrEq("10 个月前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 40 * week), StrEq("9 个月前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 30 * week), StrEq("6 个月前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 52 * week), StrEq("11 个月前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 366 * day), StrEq("1 年前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 368 * day), StrEq("1 年前"));
+  EXPECT_THAT(GetHowLongAgoStringFromEpochSeconds(0, 72 * week), StrEq("1.3 年前"));
 }
 
 TEST(TimesTest, EpochSecondsToIsoDate) {

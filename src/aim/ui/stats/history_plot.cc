@@ -101,8 +101,8 @@ void DrawHistoryPlot(const std::string& id,
 
   auto axis_flags =
       ImPlotAxisFlags_NoDecorations | ImPlotAxisFlags_NoHighlight | ImPlotAxisFlags_NoSideSwitch;
-  ImPlot::SetupAxis(ImAxis_X1, "Run number", axis_flags);
-  ImPlot::SetupAxis(ImAxis_Y1, "Score", axis_flags);
+  ImPlot::SetupAxis(ImAxis_X1, "训练序号", axis_flags);
+  ImPlot::SetupAxis(ImAxis_Y1, "分数", axis_flags);
 
   ImPlot::SetupAxisLimits(ImAxis_X1, 0.5, stats.size() + 0.5, ImPlotCond_Always);
 
@@ -129,7 +129,7 @@ void DrawHistoryPlot(const std::string& id,
   }
 
   // ImPlot::PlotShaded("Score History", times.data(), scores.data(), scores.size(), 0);
-  ImPlot::PlotLineG("Scores", point_getter, &plot_data, stats.size());
+  ImPlot::PlotLineG("分数", point_getter, &plot_data, stats.size());
   ImPlotSpec spec;
   spec.Marker = ImPlotMarker_Circle;
   spec.MarkerSize = 3.0f;
@@ -175,11 +175,11 @@ void DrawHistoryPlot(const std::string& id,
           ImGui::TextFmt(
               "{} (-{}%)", MaybeIntToString(score, 2), MaybeIntToString(diff_percent * 100, 1));
         } else {
-          ImGui::TextFmt("{} (High)", MaybeIntToString(score, 2));
+          ImGui::TextFmt("{}（最高）", MaybeIntToString(score, 2));
         }
 
         if (has_avg) {
-          ImGui::TextFmt("Rolling avg: {}", MaybeIntToString(avg_score, 2));
+          ImGui::TextFmt("移动平均：{}", MaybeIntToString(avg_score, 2));
         }
 
         std::string time_ago =
@@ -200,7 +200,7 @@ void DrawHistoryPlot(const std::string& id,
       } else if (show_avg_hover && has_avg &&
                  ImPlot::IsPointNearMouse(mouse_pos, x_val, avg_score, 15)) {
         ImGui::BeginTooltip();
-        ImGui::TextFmt("Last {} avg: {}", avg_count, MaybeIntToString(avg_score, 2));
+        ImGui::TextFmt("最近 {} 次平均：{}", avg_count, MaybeIntToString(avg_score, 2));
         ImGui::EndTooltip();
 
         ImPlotSpec avg_dot_spec;
@@ -221,7 +221,7 @@ void DrawHistoryPlot(const std::string& id,
         spec.LineWeight = IMPLOT_AUTO;
         if (abs(high_score - mouse_pos.y) < threshold.y) {
           ImGui::BeginTooltip();
-          ImGui::TextFmt("High score: {}", MaybeIntToString(high_score, 2));
+          ImGui::TextFmt("最高分：{}", MaybeIntToString(high_score, 2));
           ImGui::EndTooltip();
 
           float float_high_score = high_score;
@@ -229,7 +229,7 @@ void DrawHistoryPlot(const std::string& id,
           ImPlot::PlotScatter("HighScoreDot", &mouse_x, &float_high_score, 1, spec);
         } else if (score_target > 0 && abs(score_target - mouse_pos.y) < threshold.y) {
           ImGui::BeginTooltip();
-          ImGui::TextFmt("Target score: {}", MaybeIntToString(score_target, 2));
+          ImGui::TextFmt("目标分数：{}", MaybeIntToString(score_target, 2));
           ImGui::EndTooltip();
 
           float mouse_x = mouse_pos.x;

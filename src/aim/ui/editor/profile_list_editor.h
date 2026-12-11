@@ -2,7 +2,6 @@
 
 #include <string>
 
-#include "absl/strings/ascii.h"
 #include "aim/common/collections.h"
 #include "aim/common/field.h"
 #include "aim/common/imgui_ext.h"
@@ -63,14 +62,14 @@ void DrawOrderListEditor(const std::string& type_name,
 
     const char* item_menu_id = "order_list_item_menu";
     if (ImGui::BeginPopupContextItem(item_menu_id)) {
-      if (ImGui::Selectable("Insert above")) {
+      if (ImGui::Selectable("在上方插入")) {
         insert_at_i = i;
       }
-      if (ImGui::Selectable("Insert below")) {
+      if (ImGui::Selectable("在下方插入")) {
         insert_at_i = i + 1;
       }
       ImGui::Separator();
-      if (ImGui::Selectable("Delete")) {
+      if (ImGui::Selectable("删除")) {
         remove_at_i = i;
       }
       ImGui::EndPopup();
@@ -88,7 +87,7 @@ void DrawOrderListEditor(const std::string& type_name,
       }
     }
   }
-  if (ImGui::Button("Add##Order")) {
+  if (ImGui::Button("添加##Order")) {
     order_list->Add(0);
   }
   if (remove_at_i >= 0) {
@@ -108,18 +107,16 @@ void DrawProfileList(const std::string& id,
   ImGui::IdGuard cid(id);
   float char_x = ImGui::GetDefaultCharSizeX();
 
-  std::string lower_type_name = absl::AsciiStrToLower(type_name);
-
   ProfileListInfo* profile_list_info = profile_list_info_field.get_mutable();
   google::protobuf::RepeatedField<int>* order_list = profile_list_info->mutable_explicit_order();
 
   bool use_order = order_list->size() > 0;
-  ImGui::InputBool(std::format("Explicit {} selection order", lower_type_name),
+  ImGui::InputBool(std::format("指定{}选择顺序", type_name),
                    CreateBoolField(&use_order));
   ImGui::SameLine();
   ImGui::HelpMarker(
-      "Specify the order in which profiles should be selected. 0, 1 means alternate between "
-      "first and second profile");
+      "指定选择各配置的顺序。例如，0、1 表示"
+      "交替选择第一项和第二项。");
   if (use_order) {
     ImGui::Indent();
     DrawOrderListEditor(type_name, order_list, profile_list, char_x);
@@ -132,12 +129,12 @@ void DrawProfileList(const std::string& id,
 
   google::protobuf::RepeatedField<int>* start_order_list = profile_list_info->mutable_start_order();
   bool has_start_order = start_order_list->size() > 0;
-  ImGui::InputBool(std::format("Initial {} selection order", lower_type_name),
+  ImGui::InputBool(std::format("{}初始选择顺序", type_name),
                    CreateBoolField(&has_start_order));
   ImGui::SameLine();
   ImGui::HelpMarker(
-      "Specify an explicit initial order of profiles to select. After these profiles are "
-      "selected, selection will then proceed normally.");
+      "指定开始时选择各配置的顺序。"
+      "选完后恢复常规选择方式。");
   if (has_start_order) {
     ImGui::Indent();
     ImGui::IdGuard start_order_cid("StartOrderList");
@@ -176,17 +173,17 @@ void DrawProfileList(const std::string& id,
     ImGui::TextFmt("{} #{}", type_name, i);
     const char* item_menu_id = "profile_item_menu";
     if (ImGui::BeginPopupContextItem(item_menu_id)) {
-      if (ImGui::Selectable("Move up")) {
+      if (ImGui::Selectable("上移")) {
         move_up_i = i;
       }
-      if (ImGui::Selectable("Move down")) {
+      if (ImGui::Selectable("下移")) {
         move_down_i = i;
       }
-      if (ImGui::Selectable("Copy")) {
+      if (ImGui::Selectable("复制")) {
         copy_i = i;
       }
       ImGui::Separator();
-      if (ImGui::Selectable("Delete")) {
+      if (ImGui::Selectable("删除")) {
         remove_at_i = i;
       }
       ImGui::EndPopup();
@@ -202,7 +199,7 @@ void DrawProfileList(const std::string& id,
 
     ImGui::Indent();
     if (use_weights) {
-      auto weight_params = ImGui::InputFloatParams::WithLabelAsId("Selection weight")
+      auto weight_params = ImGui::InputFloatParams::WithLabelAsId("选择权重")
                                .set_step(1, 5)
                                .set_min(0)
                                .set_width(char_x * 10);
@@ -217,7 +214,7 @@ void DrawProfileList(const std::string& id,
         ImGui::TextDisabled("%.0f%%", weight_percent);
       }
 
-      ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("Next profile")
+      ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("下一项配置")
                           .set_step(1, 2)
                           .set_min(0)
                           .set_default(1)
@@ -225,12 +222,12 @@ void DrawProfileList(const std::string& id,
                           .set_width(char_x * 10),
                       PROTO_INT_FIELD(ProfileInfo, p->mutable_info(), next_profile));
       ImGui::SameLine();
-      ImGui::HelpMarker("If this profile is selected, always select the specified profile next.");
+      ImGui::HelpMarker("选中此配置后，接下来总是选择指定的配置。");
 
       if (p->mutable_info()->has_next_profile()) {
         ImGui::Indent();
         ImGui::InputFloat(
-            ImGui::InputFloatParams::WithLabelAsId("Next profile chance")
+            ImGui::InputFloatParams::WithLabelAsId("选择下一项的概率")
                 .set_is_optional()
                 .set_step(1, 10)
                 .set_min(1)
@@ -239,11 +236,11 @@ void DrawProfileList(const std::string& id,
             PROTO_PERCENT_FIELD(ProfileInfo, p->mutable_info(), next_profile_percent));
         ImGui::SameLine();
         ImGui::HelpMarker(
-            "Change that \"next profile\" will be selected. If not selected will fallback to "
-            "weighted selection.");
+            "按此概率选择指定的下一项配置。"
+            "未选中时按权重选择。");
 
         if (p->mutable_info()->has_next_profile_percent()) {
-          ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("Fallback profile")
+          ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("备选配置")
                               .set_step(1, 2)
                               .set_min(0)
                               .set_default(1)
@@ -251,7 +248,7 @@ void DrawProfileList(const std::string& id,
                               .set_width(char_x * 10),
                           PROTO_INT_FIELD(ProfileInfo, p->mutable_info(), fallback_next_profile));
           ImGui::SameLine();
-          ImGui::HelpMarker("If \"next profile\" is not chosen, use this profile.");
+          ImGui::HelpMarker("未选中“下一项配置”时使用此配置。");
         } else {
           p->mutable_info()->clear_fallback_next_profile();
         }
@@ -262,7 +259,7 @@ void DrawProfileList(const std::string& id,
         p->mutable_info()->clear_fallback_next_profile();
       }
 
-      ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("Selection gap")
+      ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("选择间隔")
                           .set_step(1, 2)
                           .set_min(1)
                           .set_default(2)
@@ -271,8 +268,8 @@ void DrawProfileList(const std::string& id,
                       PROTO_INT_FIELD(ProfileInfo, p->mutable_info(), min_selection_gap));
       ImGui::SameLine();
       ImGui::HelpMarker(
-          "Limit how frequently the profile can be selected. A value of 2 means that 2 other "
-          "profiles must be selected before this one can be chosen again.");
+          "限制同一配置被选中的频率。设为 2 表示必须先选中"
+          "另外两项配置，才能再次选中这一项。");
 
     } else {
       p->mutable_info()->clear_weight();
@@ -305,7 +302,7 @@ void DrawProfileList(const std::string& id,
     *profile_list->Add() = (*profile_list)[copy_i];
   }
 
-  if (ImGui::Button(std::format("Add {}", lower_type_name))) {
+  if (ImGui::Button(std::format("添加{}", type_name))) {
     auto* item = profile_list->Add();
     if (use_weights) {
       item->mutable_info()->set_weight(1);

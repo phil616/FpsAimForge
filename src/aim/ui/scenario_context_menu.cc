@@ -50,7 +50,7 @@ class CreateLevelsPlaylistDialog {
       ImGui::InputText("##RelativeNameInput", name_.mutable_relative_name());
 
       ImGui::Spacing();
-      if (ImGui::Button("Create playlist")) {
+      if (ImGui::Button("创建训练列表")) {
         auto taken_names = app.playlist_manager().GetAllRelativeNamesInBundle(name_.bundle_name());
         *name_.mutable_relative_name() = MakeUniqueName(name_.relative_name(), taken_names);
         PlaylistDef def;
@@ -70,7 +70,7 @@ class CreateLevelsPlaylistDialog {
         popup_.Close();
       }
       ImGui::SameLine();
-      if (ImGui::Button("Cancel")) {
+      if (ImGui::Button("取消")) {
         popup_.Close();
       }
       popup_.End();
@@ -156,7 +156,7 @@ struct ScenarioContextMenu::Impl {
     }
     if (playlist_count == 0) {
       ImGui::BeginDisabled();
-      ImGui::Text("No recent writable playlists");
+      ImGui::Text("最近没有可写入的训练列表");
       ImGui::EndDisabled();
     }
     if (!selected_playlist.empty()) {
@@ -167,18 +167,18 @@ struct ScenarioContextMenu::Impl {
 
   void DrawAdvancedMenu(const std::string& scenario_name,
                         const ScenarioContextMenuOptions& options) {
-    if (ImGui::Selectable("View stats")) {
+    if (ImGui::Selectable("查看统计")) {
       app.PushNextScreen(CreateStatsScreen(
           scenario_name, app.stats_manager().GetLatestRunId(scenario_name), false));
     }
-    if (ImGui::Selectable("Copy as reference")) {
+    if (ImGui::Selectable("复制为引用")) {
       ScenarioEditorOptions opts;
       opts.scenario_name = scenario_name;
       opts.is_new_copy = true;
       opts.copy_as_reference = true;
       app.PushNextScreen(CreateScenarioEditorScreen(opts));
     }
-    if (ImGui::Selectable("Create levels playlist")) {
+    if (ImGui::Selectable("创建分级训练列表")) {
       create_levels_playlist_dialog.NotifyOpen(scenario_name, app);
     }
     if (options.draw_extra_advanced_items) {
@@ -195,7 +195,7 @@ struct ScenarioContextMenu::Impl {
 
     if (options.show_view_scenario) {
       has_items_above = true;
-      if (ImGui::Selectable(std::format("{} View scenario", icons::kSearch))) {
+      if (ImGui::Selectable(std::format("{} 查看场景", icons::kSearch))) {
         app.scenario_manager().SetCurrentScenario(scenario_name);
         app.state().go_to_app_screen = AppScreen::SCENARIOS;
         app.ReturnToHomeScreen();
@@ -204,7 +204,7 @@ struct ScenarioContextMenu::Impl {
 
     if (options.show_edit && !is_readonly) {
       has_items_above = true;
-      if (ImGui::Selectable(std::format("{} Edit scenario", icons::kEdit))) {
+      if (ImGui::Selectable(std::format("{} 编辑场景", icons::kEdit))) {
         ScenarioEditorOptions opts;
         opts.scenario_name = scenario_name;
         app.PushNextScreen(CreateScenarioEditorScreen(opts));
@@ -213,7 +213,7 @@ struct ScenarioContextMenu::Impl {
 
     if (options.show_copy) {
       has_items_above = true;
-      if (ImGui::Selectable(std::format("{} Copy scenario", icons::kContentCopy))) {
+      if (ImGui::Selectable(std::format("{} 复制场景", icons::kContentCopy))) {
         ScenarioEditorOptions opts;
         opts.scenario_name = scenario_name;
         opts.is_new_copy = true;
@@ -223,14 +223,14 @@ struct ScenarioContextMenu::Impl {
 
     if (options.show_select_variation) {
       has_items_above = true;
-      if (ImGui::Selectable(std::format("{} Select variation", icons::kTune))) {
+      if (ImGui::Selectable(std::format("{} 选择变体", icons::kTune))) {
         select_variation_dialog.NotifyOpen(scenario_name);
       }
     }
 
     if (options.show_clear_variation && name_info.HasDynamicSuffix()) {
       has_items_above = true;
-      if (ImGui::Selectable(std::format("{} Clear variation", icons::kClear))) {
+      if (ImGui::Selectable(std::format("{} 清除变体", icons::kClear))) {
         NameInfo clear_name = name_info;
         clear_name.ClearVariations();
         std::string new_name = clear_name.GetFullName();
@@ -243,7 +243,7 @@ struct ScenarioContextMenu::Impl {
       auto recents = app.history_manager().GetCachedRecentNames(ObjectType::SCENARIO);
       if (VectorContains(*recents, scenario_name)) {
         has_items_above = true;
-        if (ImGui::Selectable(std::format("{} Remove from recents", icons::kClose))) {
+        if (ImGui::Selectable(std::format("{} 从最近记录中移除", icons::kClose))) {
           app.history_manager().DeleteRecentView(ObjectType::SCENARIO, scenario_name);
         }
       }
@@ -264,12 +264,12 @@ struct ScenarioContextMenu::Impl {
       has_items_above = true;
     }
 
-    if (options.show_add_to_playlist && ImGui::BeginMenu("Add to playlist")) {
+    if (options.show_add_to_playlist && ImGui::BeginMenu("添加到训练列表")) {
       DrawAddToPlaylistMenu(scenario_name, options.exclude_playlist_name);
       ImGui::EndMenu();
     }
 
-    if (options.show_advanced && ImGui::BeginMenu("Advanced")) {
+    if (options.show_advanced && ImGui::BeginMenu("高级")) {
       DrawAdvancedMenu(scenario_name, options);
       ImGui::EndMenu();
     }
@@ -278,8 +278,8 @@ struct ScenarioContextMenu::Impl {
       if (has_items_above) {
         ImGui::SpacedSeparator();
       }
-      if (ImGui::Selectable(std::format("{} Delete scenario", icons::kDelete))) {
-        delete_confirmation_dialog.NotifyOpen(std::format("Delete \"{}\"?", scenario_name),
+      if (ImGui::Selectable(std::format("{} 删除场景", icons::kDelete))) {
+        delete_confirmation_dialog.NotifyOpen(std::format("删除“{}”？", scenario_name),
                                               scenario_name);
       }
     }
@@ -301,7 +301,7 @@ ScenarioContextMenu::DialogResult ScenarioContextMenu::DrawDialogs(bool auto_sel
   ImGui::IdGuard cid(impl_->id);
   DialogResult result;
 
-  std::optional<std::string> scenario_to_delete = impl_->delete_confirmation_dialog.Draw("Delete");
+  std::optional<std::string> scenario_to_delete = impl_->delete_confirmation_dialog.Draw("删除");
   if (scenario_to_delete) {
     auto maybe_scenario = impl_->app.scenario_manager().GetScenario(*scenario_to_delete);
     if (maybe_scenario.has_value()) {

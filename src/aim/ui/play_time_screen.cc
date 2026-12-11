@@ -25,7 +25,7 @@ class PlayTimeScreen : public UiScreen {
  private:
   void DrawPlayTimeScreen() {
     ImGui::IdGuard cid("PlayTime");
-    if (ImGui::Button(std::format("{} Back", icons::kArrowBack))) {
+    if (ImGui::Button(std::format("{} 返回", icons::kArrowBack))) {
       PopSelf();
     }
     ImGui::SpacedSeparator();
@@ -35,26 +35,26 @@ class PlayTimeScreen : public UiScreen {
         play_times.total.complete_run_time_seconds + play_times.total.partial_run_time_seconds;
     float total_partial_play_time_seconds = play_times.total.partial_run_time_seconds;
     ImGui::Spacing();
-    ImGui::Text("Total time: %.1f hours", total_play_time_seconds / 3600.0f);
+    ImGui::Text("总时长：%.1f 小时", total_play_time_seconds / 3600.0f);
     float partial_percent = total_play_time_seconds > 0
                                 ? (total_partial_play_time_seconds / total_play_time_seconds) * 100
                                 : 0.0f;
-    ImGui::TextFmt("Partial run time: {:.1f} hours ({:.0f}%)",
+    ImGui::TextFmt("中途重开的训练：{:.1f} 小时（{:.0f}%）",
                    total_partial_play_time_seconds / 3600.0f,
                    partial_percent);
     ImGui::SameLine();
-    ImGui::HelpMarker("Total time spent on runs that are restarted before completion");
+    ImGui::HelpMarker("统计训练完成前重新开始所花的时间");
 
     ImGui::SpacedSeparator();
 
     auto sort_and_print_values = [](std::vector<std::pair<int, std::string>>& values) {
       absl::c_sort(values);
       for (const auto& entry : std::views::reverse(values)) {
-        ImGui::TextFmt("{}: {:.1f} hours", entry.second, entry.first / 3600.0f);
+        ImGui::TextFmt("{}：{:.1f} 小时", entry.second, entry.first / 3600.0f);
       }
     };
 
-    ImGui::Text("By shot type");
+    ImGui::Text("按射击类型");
     ImGui::Indent();
     const std::unordered_map<ShotType::TypeCase, PlayTimes>& by_shot_type =
         play_times.play_times_by_shot_type;
@@ -74,7 +74,7 @@ class PlayTimeScreen : public UiScreen {
 
     ImGui::SpacedSeparator();
 
-    ImGui::Text("By cm/360");
+    ImGui::Text("按灵敏度（cm/360）");
     ImGui::Indent();
     ImGui::BeginChild("Cm360Content");
     const std::unordered_map<int, PlayTimes>& by_cm_per_360 = play_times.play_times_by_cm_per_360;

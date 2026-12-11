@@ -42,8 +42,8 @@ VSYNC:
 
 inline const std::vector<std::pair<ScenarioSettingsStoreType, std::string>>
     kScenarioSettingsStoreTypes{
-        {ScenarioSettingsStoreType::STORE_GLOBALLY, "Global"},
-        {ScenarioSettingsStoreType::STORE_PER_SCENARIO, "Scenario"},
+        {ScenarioSettingsStoreType::STORE_GLOBALLY, "全局"},
+        {ScenarioSettingsStoreType::STORE_PER_SCENARIO, "场景"},
     };
 
 class SoundInputDialog {
@@ -94,7 +94,7 @@ class SoundInputDialog {
       ImGui::EndChild();
       ImGui::SpacedSeparator();
 
-      if (ImGui::Button("Cancel")) {
+      if (ImGui::Button("取消")) {
         popup_.Close();
       }
 
@@ -118,25 +118,25 @@ struct KeybindItem {
 };
 
 const std::vector<std::pair<PresentMode, std::string>> kPresentModes{
-    {PresentMode::PRESENT_MODE_IMMEDIATE, "Immediate"},
-    {PresentMode::PRESENT_MODE_VSYNC, "Vsync"},
-    {PresentMode::PRESENT_MODE_MAILBOX, "Mailbox"},
+    {PresentMode::PRESENT_MODE_IMMEDIATE, "立即呈现"},
+    {PresentMode::PRESENT_MODE_VSYNC, "垂直同步"},
+    {PresentMode::PRESENT_MODE_MAILBOX, "邮箱模式"},
 };
 
 const std::vector<std::pair<MsaaLevel, std::string>> kMsaaLevels{
     {MsaaLevel::MSAA_LEVEL_2X, "2x"},
     {MsaaLevel::MSAA_LEVEL_4X, "4x"},
     {MsaaLevel::MSAA_LEVEL_8X, "8x"},
-    {MsaaLevel::MSAA_LEVEL_OFF, "Disabled"},
+    {MsaaLevel::MSAA_LEVEL_OFF, "禁用"},
 };
 
 const char* kQuickSettingsHelpText =
-    "Hold the key to bring up a settings menu which will close when the key is released. Scroll "
-    "wheel can be used to adjust mouse sensitivity.";
+    "按住此键打开快捷设置，松开后关闭。"
+    "按住时可用滚轮调整鼠标灵敏度。";
 const char* kAdjustCrosshairSizeHelpText =
-    "Hold the key to enable using the scroll wheel to adjust crosshair size.";
+    "按住此键并滚动滚轮可调整准星大小。";
 const char* kAdjustHealthBarSizeHelpText =
-    "Hold the key to enable using the scroll wheel to adjust health bar size.";
+    "按住此键并滚动滚轮可调整血条大小。";
 
 class SettingsScreen : public UiScreen {
  public:
@@ -151,24 +151,24 @@ class SettingsScreen : public UiScreen {
     }
 
     keybind_items_ = {
-        {"Fire", "", updater_.settings.mutable_keybinds()->mutable_fire()},
-        {"Restart Scenario", "", updater_.settings.mutable_keybinds()->mutable_restart_scenario()},
-        {"Next Scenario", "", updater_.settings.mutable_keybinds()->mutable_next_scenario()},
-        {"Edit Scenario", "", updater_.settings.mutable_keybinds()->mutable_edit_scenario()},
-        {"Quick Settings",
+        {"开火", "", updater_.settings.mutable_keybinds()->mutable_fire()},
+        {"重新开始场景", "", updater_.settings.mutable_keybinds()->mutable_restart_scenario()},
+        {"下一个场景", "", updater_.settings.mutable_keybinds()->mutable_next_scenario()},
+        {"编辑场景", "", updater_.settings.mutable_keybinds()->mutable_edit_scenario()},
+        {"快捷设置",
          kQuickSettingsHelpText,
          updater_.settings.mutable_keybinds()->mutable_quick_settings()},
-        {"Quick Metronome", "", updater_.settings.mutable_keybinds()->mutable_quick_metronome()},
-        {"Adjust Crosshair Size",
+        {"快捷节拍器", "", updater_.settings.mutable_keybinds()->mutable_quick_metronome()},
+        {"调整准星大小",
          kAdjustCrosshairSizeHelpText,
          updater_.settings.mutable_keybinds()->mutable_adjust_crosshair_size()},
-        {"Adjust Health Bar Size",
+        {"调整血条大小",
          kAdjustHealthBarSizeHelpText,
          updater_.settings.mutable_keybinds()->mutable_adjust_health_bar_size()},
-        {"Strafe Left", "", updater_.settings.mutable_keybinds()->mutable_left()},
-        {"Strafe Right", "", updater_.settings.mutable_keybinds()->mutable_right()},
-        {"Move Forward", "", updater_.settings.mutable_keybinds()->mutable_forward()},
-        {"Move Back", "", updater_.settings.mutable_keybinds()->mutable_back()},
+        {"向左平移", "", updater_.settings.mutable_keybinds()->mutable_left()},
+        {"向右平移", "", updater_.settings.mutable_keybinds()->mutable_right()},
+        {"向前移动", "", updater_.settings.mutable_keybinds()->mutable_forward()},
+        {"向后移动", "", updater_.settings.mutable_keybinds()->mutable_back()},
     };
   }
 
@@ -178,7 +178,7 @@ class SettingsScreen : public UiScreen {
     if (!ImGui::BeginTabBar("SettingsTabBar")) {
       return;
     }
-    if (ImGui::BeginTabItem("Settings")) {
+    if (ImGui::BeginTabItem("设置")) {
       ImGui::Spacing();
       ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("cm/360")
                             .set_step(1, 5)
@@ -187,7 +187,7 @@ class SettingsScreen : public UiScreen {
                             .set_default(35),
                         PROTO_FLOAT_FIELD(Settings, &updater_.settings, cm_per_360));
       ImGui::SameLine();
-      ImGui::HelpMarker("Adjust within a run by holding \"s\" and using the scroll wheel");
+      ImGui::HelpMarker("训练中按住 S 并滚动滚轮即可调整");
 
       ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("DPI")
                             .set_step(100, 200)
@@ -198,7 +198,7 @@ class SettingsScreen : public UiScreen {
 
       ImGui::SpacedSeparator();
 
-      ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Max render fps")
+      ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("渲染帧率上限")
                             .set_default(1200)
                             .set_step(10, 100)
                             .set_width(char_x_ * 10)
@@ -206,11 +206,11 @@ class SettingsScreen : public UiScreen {
                         PROTO_FLOAT_FIELD(Settings, &updater_.settings, max_render_fps));
       ImGui::SameLine();
       ImGui::HelpMarker(
-          "State updates and event polling are not tied to fps. A good target can be 2x monitor "
-          "refresh rate to reduce tearing.");
+          "状态更新和事件轮询独立于帧率。可将上限设为"
+          "显示器刷新率的两倍，以减少画面撕裂。");
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Present mode");
+      ImGui::Text("画面呈现模式");
       ImGui::SameLine();
       PresentMode present_mode = updater_.settings.present_mode();
       ImGui::SimpleTypeDropdown("GpuPresentModes", &present_mode, kPresentModes, char_x_ * 10);
@@ -228,12 +228,12 @@ class SettingsScreen : public UiScreen {
       ImGui::SimpleTypeDropdown("MsaaLevels", &msaa_level, kMsaaLevels, char_x_ * 9);
       updater_.settings.set_msaa_level(msaa_level);
       ImGui::SameLine();
-      ImGui::HelpMarker("Multisample anti-aliasing sample count");
+      ImGui::HelpMarker("多重采样抗锯齿的采样数");
       ImGui::SameLine();
-      ImGui::TextDisabled("requires restart");
+      ImGui::TextDisabled("需重启");
 
       bool has_explicit_display = !updater_.settings.explicit_display_name().empty();
-      ImGui::InputBool("Choose display", CreateBoolField(&has_explicit_display));
+      ImGui::InputBool("选择显示器", CreateBoolField(&has_explicit_display));
       if (has_explicit_display) {
         if (!read_display_names_) {
           read_display_names_ = true;
@@ -251,18 +251,18 @@ class SettingsScreen : public UiScreen {
           ImGui::SimpleDropdown(
               "##DisplayNameDropdown", &display_name, display_names_, char_x_ * 30);
           ImGui::SameLine();
-          ImGui::TextDisabled("requires restart");
+          ImGui::TextDisabled("需重启");
         }
       } else {
         updater_.settings.clear_explicit_display_name();
         ImGui::SameLine();
-        ImGui::HelpMarker("By default the monitor with the highest refresh rate is used");
+        ImGui::HelpMarker("默认使用刷新率最高的显示器");
       }
 
       ImGui::SpacedSeparator();
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Theme");
+      ImGui::Text("主题");
       ImGui::SameLine();
       ImGui::SimpleDropdown(
           "ThemeDropdown", updater_.settings.mutable_theme_name(), theme_names_, char_x_ * 20);
@@ -270,10 +270,10 @@ class SettingsScreen : public UiScreen {
       if (ImGui::Button(std::format("{}##EditThemes", icons::kEdit))) {
         PushNextScreen(CreateThemeEditorScreen());
       }
-      ImGui::HelpTooltip("Open theme editor");
+      ImGui::HelpTooltip("打开主题编辑器");
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Crosshair");
+      ImGui::Text("准星");
       ImGui::SameLine();
       bool crosshair_opened = false;
       ImGui::SimpleDropdown("CrosshairDropdown",
@@ -289,7 +289,7 @@ class SettingsScreen : public UiScreen {
       if (ImGui::Button(std::format("{}##EditCrosshairs", icons::kEdit))) {
         PushNextScreen(CreateCrosshairEditorScreen());
       }
-      ImGui::HelpTooltip("Open crosshair editor");
+      ImGui::HelpTooltip("打开准星编辑器");
       ImGui::SameLine();
       if (ImGui::Button(std::format("{}##EditCrosshairColor", icons::kPalette))) {
         ThemeEditorOptions opts;
@@ -297,34 +297,34 @@ class SettingsScreen : public UiScreen {
         PushNextScreen(CreateThemeEditorScreen(opts));
       }
       ImGui::HelpTooltip(
-          "Edit the color of the crosshair in the current theme. Crosshair colors are stored with "
-          "the theme.");
+          "编辑当前主题的准星颜色。准星颜色"
+          "随主题保存。");
 
-      ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Crosshair size")
+      ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("准星大小")
                             .set_min(0.1)
                             .set_step(0.1, 1)
                             .set_default(15)
                             .set_width(char_x_ * 9),
                         PROTO_FLOAT_FIELD(Settings, &updater_.settings, crosshair_size));
       ImGui::SameLine();
-      ImGui::HelpMarker("Adjust within a run by holding \"c\" and using the scroll wheel");
+      ImGui::HelpMarker("训练中按住 C 并滚动滚轮即可调整");
 
       ImGui::SpacedSeparator();
 
-      ImGui::InputBool("Save settings per scenario",
+      ImGui::InputBool("按场景保存设置",
                        InvertBoolField(PROTO_BOOL_FIELD(
                            Settings, &updater_.settings, disable_per_scenario_settings)));
 
-      ImGui::InputBool("Auto hold tracking",
+      ImGui::InputBool("跟枪时自动按住开火键",
                        PROTO_BOOL_FIELD(Settings, &updater_.settings, auto_hold_tracking));
 
       ImGui::SpacedSeparator();
 
       ImGui::InputBool(
-          "Use \"Click to Start\"",
+          "点击后开始训练",
           InvertBoolField(PROTO_BOOL_FIELD(Settings, &updater_.settings, disable_click_to_start)));
 
-      ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Start countdown time")
+      ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("开始前倒计时")
                             .set_min(0.01)
                             .set_is_optional()
                             .set_default(0.4)
@@ -332,35 +332,35 @@ class SettingsScreen : public UiScreen {
                             .set_width(char_x_ * 10),
                         PROTO_FLOAT_FIELD(Settings, &updater_.settings, start_countdown_time));
       ImGui::SameLine();
-      ImGui::HelpMarker("A countdown will be shown whenever a scenario is about to start");
+      ImGui::HelpMarker("每次开始场景前显示倒计时");
 
       ImGui::SpacedSeparator();
-      ImGui::InputBool("Enable metronome",
+      ImGui::InputBool("启用节拍器",
                        PROTO_BOOL_FIELD(Settings, &updater_.settings, enable_metronome));
-      ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Metronome BPM")
+      ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("节拍器速度（BPM）")
                             .set_min(0)
                             .set_zero_is_unset()
                             .set_step(1, 5)
                             .set_width(char_x_ * 10),
                         PROTO_FLOAT_FIELD(Settings, &updater_.settings, metronome_bpm));
       ImGui::SameLine();
-      ImGui::HelpMarker("Adjust within a run by holding \"b\" and using the scroll wheel");
+      ImGui::HelpMarker("训练中按住 B 并滚动滚轮即可调整");
 
       ImGui::SpacedSeparator();
 
       ImGui::InputBool(
-          "Show health bars",
+          "显示血条",
           PROTO_BOOL_FIELD(HealthBarSettings, updater_.settings.mutable_health_bar(), show));
       if (updater_.settings.health_bar().show()) {
         ImGui::Indent();
 
         ImGui::InputBool(
-            "Only when damaged",
+            "仅在受损时显示",
             PROTO_BOOL_FIELD(
                 HealthBarSettings, updater_.settings.mutable_health_bar(), only_damaged));
 
         ImGui::InputFloat(
-            ImGui::InputFloatParams::WithLabelAsId("Size")
+            ImGui::InputFloatParams::WithLabelAsId("大小")
                 .set_min(0.1)
                 .set_max(3.0)
                 .set_step(0.1, 1)
@@ -368,25 +368,25 @@ class SettingsScreen : public UiScreen {
                 .set_width(char_x_ * 9),
             PROTO_FLOAT_FIELD(HealthBarSettings, updater_.settings.mutable_health_bar(), size));
         ImGui::SameLine();
-        ImGui::HelpMarker("Adjust within a run by holding \"h\" and using the scroll wheel");
+        ImGui::HelpMarker("训练中按住 H 并滚动滚轮即可调整");
 
         ImGui::Unindent();
       }
 
       ImGui::SpacedSeparator();
 
-      ImGui::InputBool("Disable replays",
+      ImGui::InputBool("禁用回放",
                        PROTO_BOOL_FIELD(Settings, &updater_.settings, disable_replays));
 
       ImGui::SpacedSeparator();
 
       auto* movement = updater_.settings.mutable_movement();
-      ImGui::InputBool("Enable movement",
+      ImGui::InputBool("允许移动",
                        PROTO_BOOL_FIELD(MovementSettings, movement, enable_movement));
       ImGui::SameLine();
-      ImGui::HelpMarker("Enables WASD like movement of camera. Movement does not change scoring.");
+      ImGui::HelpMarker("使用 WASD 等移动键移动相机。移动不影响计分。");
 
-      ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Movement speed multiplier")
+      ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("移动速度倍率")
                             .set_step(0.01, .1)
                             .set_width(char_x_ * 9)
                             .set_is_optional()
@@ -400,48 +400,48 @@ class SettingsScreen : public UiScreen {
 
       ImGui::SpacedSeparator();
 
-      if (ImGui::Button(std::format("{} Folder", icons::kOpenInNew))) {
+      if (ImGui::Button(std::format("{} 文件夹", icons::kOpenInNew))) {
         OpenFolderInExplorer(app_.file_system().GetUserDataPath());
       }
-      ImGui::HelpTooltip(std::format("Open \"{}\"", app_.file_system().GetUserDataPath().string()));
+      ImGui::HelpTooltip(std::format("打开“{}”", app_.file_system().GetUserDataPath().string()));
 
-      if (ImGui::Button(std::format("{} Info", icons::kSmartToy))) {
+      if (ImGui::Button(std::format("{} 信息", icons::kSmartToy))) {
         debug_info_dialog_.NotifyOpen(app_.GetDebugInfoString());
       }
 
       ImGui::EndTabItem();
     }
-    if (ImGui::BeginTabItem("Keybinds")) {
+    if (ImGui::BeginTabItem("按键绑定")) {
       ImGui::Spacing();
       DrawKeybinds();
       ImGui::EndTabItem();
     }
 
-    if (ImGui::BeginTabItem("Sounds")) {
+    if (ImGui::BeginTabItem("音效")) {
       ImGui::Spacing();
       DrawSounds();
       ImGui::EndTabItem();
     }
 
-    if (ImGui::BeginTabItem("Scenario Settings")) {
+    if (ImGui::BeginTabItem("场景设置")) {
       ImGui::Spacing();
       DrawScenarioSettingsConfig();
       ImGui::EndTabItem();
     }
 
-    if (ImGui::BeginTabItem("Dynamic Items")) {
+    if (ImGui::BeginTabItem("动态变体")) {
       ImGui::Spacing();
       DrawDynamicItemsSettings();
       ImGui::EndTabItem();
     }
 
-    if (ImGui::BeginTabItem("Backups")) {
+    if (ImGui::BeginTabItem("备份")) {
       ImGui::Spacing();
       DrawBackupSettings();
       ImGui::EndTabItem();
     }
 
-    if (ImGui::BeginTabItem("Contact")) {
+    if (ImGui::BeginTabItem("联系与社区")) {
       ImGui::Spacing();
       DrawContactSettings();
       ImGui::EndTabItem();
@@ -476,13 +476,13 @@ class SettingsScreen : public UiScreen {
 
     ImGui::AlignTextToFramePadding();
     ImGui::TextWrapped(
-        "Specify the cm/360 variations that appear in automatically generated cm360 playlists and "
-        "guides.");
+        "指定自动生成的灵敏度训练列表和指南中"
+        "可用的 cm/360 变体。");
 
     ImGui::Indent();
     Settings& s = updater_.settings;
     bool was_override = has_cm360_override_;
-    ImGui::InputBool("Override defaults", CreateBoolField(&has_cm360_override_));
+    ImGui::InputBool("自定义默认值", CreateBoolField(&has_cm360_override_));
     if (has_cm360_override_) {
       if (!was_override && cm360s_text_.empty()) {
         if (s.default_cm_per_360s().empty()) {
@@ -499,7 +499,7 @@ class SettingsScreen : public UiScreen {
       ImGui::Indent();
       for (float val : ParseCommaSeparatedFloats(cm360s_text_)) {
         s.add_default_cm_per_360s(val);
-        ImGui::TextFmt("AF Example Scenario {}cm", MaybeIntToString(val, 1));
+        ImGui::TextFmt("AF 示例场景 {}cm", MaybeIntToString(val, 1));
       }
       ImGui::Unindent();
 
@@ -514,21 +514,21 @@ class SettingsScreen : public UiScreen {
     ImGui::IdGuard cid("BackupSettings");
     BackupSettings& s = *updater_.settings.mutable_db_backups();
 
-    ImGui::InputBool("Enable database backups",
+    ImGui::InputBool("启用数据库备份",
                      InvertBoolField(PROTO_BOOL_FIELD(BackupSettings, &s, disable_backups)));
 
     if (!s.disable_backups()) {
       ImGui::Indent();
-      ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("Backup every n days")
+      ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("备份间隔（天）")
                           .set_step(1, 1)
                           .set_min(1)
                           .set_default(1)
                           .set_width(char_x_ * 10),
                       PROTO_INT_FIELD(BackupSettings, &s, backup_every_n_days));
       ImGui::SameLine();
-      ImGui::HelpMarker("1 means backup every day. 2 means backup every other day.");
+      ImGui::HelpMarker("1 表示每天备份，2 表示每两天备份一次。");
 
-      ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("Max backups to keep")
+      ImGui::InputInt(ImGui::InputIntParams::WithLabelAsId("最多保留的备份数")
                           .set_step(1, 1)
                           .set_min(1)
                           .set_default(12)
@@ -541,10 +541,10 @@ class SettingsScreen : public UiScreen {
     ImGui::SpacedSeparator();
 
     auto folder = app_.file_system().GetUserDataPath("db/backups");
-    if (ImGui::Button(std::format("{} Backups folder", icons::kOpenInNew))) {
+    if (ImGui::Button(std::format("{} 备份文件夹", icons::kOpenInNew))) {
       OpenFolderInExplorer(folder);
     }
-    ImGui::HelpTooltip(std::format("Open \"{}\"", folder.string()));
+    ImGui::HelpTooltip(std::format("打开“{}”", folder.string()));
   }
 
   void DrawContactSettings() {
@@ -571,7 +571,7 @@ class SettingsScreen : public UiScreen {
         if (ImGui::Button(entry.first)) {
           OpenUrlInBrowser(url);
         }
-        ImGui::HelpTooltip("Open url in browser. Browser may not be auto focused based on OS.",
+        ImGui::HelpTooltip("在浏览器中打开链接。部分系统可能不会自动切换到浏览器。",
                            0.4);
 
         ImGui::TableNextColumn();
@@ -624,13 +624,13 @@ class SettingsScreen : public UiScreen {
   }
 
   void DrawScenarioSettingsConfig() {
-    ImGui::InputBool("Save settings per scenario",
+    ImGui::InputBool("按场景保存设置",
                      InvertBoolField(PROTO_BOOL_FIELD(
                          Settings, &updater_.settings, disable_per_scenario_settings)));
     ImGui::SameLine();
     ImGui::HelpMarker(
-        "If disabled, the config below will be ignored and the same settings will always be used "
-        "for every scenario.");
+        "关闭后将忽略下方设置，"
+        "所有场景共用同一套设置。");
     ImGui::SpacedSeparator();
 
     ScenarioSettingsConfig& config = *updater_.settings.mutable_scenario_settings_config();
@@ -652,42 +652,42 @@ class SettingsScreen : public UiScreen {
       type_field.set(type);
     };
 
-    ImGui::Text("Choose which fields are stored uniquely for each scenario");
+    ImGui::Text("选择需要按场景单独保存的设置");
     ImGui::SameLine();
     ImGui::HelpMarker(
-        "\"Scenario\" means this setting will be saved per scenario. \"Global\" means that all "
-        "scenarios share the same value.");
+        "选择“场景”可为每个场景单独保存此项；选择“全局”则"
+        "所有场景共用同一个值。");
 
     ImGui::Indent();
     draw_item("cm/360",
               PROTO_FIELD(ScenarioSettingsStoreType, ScenarioSettingsConfig, &config, cm_per_360));
-    draw_item("Theme",
+    draw_item("主题",
               PROTO_FIELD(ScenarioSettingsStoreType, ScenarioSettingsConfig, &config, theme_name));
     draw_item(
-        "Crosshair",
+        "准星",
         PROTO_FIELD(ScenarioSettingsStoreType, ScenarioSettingsConfig, &config, crosshair_name));
     draw_item(
-        "Crosshair size",
+        "准星大小",
         PROTO_FIELD(ScenarioSettingsStoreType, ScenarioSettingsConfig, &config, crosshair_size));
     draw_item(
-        "Auto hold tracking",
+        "跟枪时自动按住开火键",
         PROTO_FIELD(ScenarioSettingsStoreType, ScenarioSettingsConfig, &config, auto_hold_tracking),
         /*default_global=*/true);
-    draw_item("Health bar",
+    draw_item("血条",
               PROTO_FIELD(ScenarioSettingsStoreType, ScenarioSettingsConfig, &config, health_bar),
               /*default_global=*/true);
     draw_item(
-        "Enable metronome",
+        "启用节拍器",
         PROTO_FIELD(ScenarioSettingsStoreType, ScenarioSettingsConfig, &config, enable_metronome));
     draw_item(
-        "Metronome BPM",
+        "节拍器速度（BPM）",
         PROTO_FIELD(ScenarioSettingsStoreType, ScenarioSettingsConfig, &config, metronome_bpm));
     draw_item(
-        "Tracking shots per second",
+        "跟枪每秒判定次数",
         PROTO_FIELD(
             ScenarioSettingsStoreType, ScenarioSettingsConfig, &config, tracking_shots_per_second),
         /*default_global=*/true);
-    draw_item("Movement",
+    draw_item("移动",
               PROTO_FIELD(ScenarioSettingsStoreType, ScenarioSettingsConfig, &config, movement),
               /*default_global=*/true);
     ImGui::Unindent();
@@ -698,7 +698,7 @@ class SettingsScreen : public UiScreen {
 
     sound_input_dialog_.Draw(app_);
 
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Tracking shots per second")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("跟枪每秒判定次数")
                           .set_step(0.5, 5)
                           .set_width(char_x_ * 9)
                           .set_is_optional()
@@ -708,19 +708,19 @@ class SettingsScreen : public UiScreen {
 
     bool has_proximity_sounds = updater_.settings.has_proximity_max_shots_per_second() ||
                                 updater_.settings.has_proximity_min_shots_per_second();
-    ImGui::InputBool("Proximity tracking shots per second", CreateBoolField(&has_proximity_sounds));
+    ImGui::InputBool("中心跟踪每秒判定次数", CreateBoolField(&has_proximity_sounds));
 
     if (has_proximity_sounds) {
       ImGui::Indent();
       ImGui::InputFloat(
-          ImGui::InputFloatParams::WithLabelAsId("Slow")
+          ImGui::InputFloatParams::WithLabelAsId("慢速")
               .set_step(0.5, 5)
               .set_width(char_x_ * 9)
               .set_min(0.1)
               .set_default(4),
           PROTO_FLOAT_FIELD(Settings, &updater_.settings, proximity_min_shots_per_second));
       ImGui::InputFloat(
-          ImGui::InputFloatParams::WithLabelAsId("Fast")
+          ImGui::InputFloatParams::WithLabelAsId("快速")
               .set_step(0.5, 5)
               .set_width(char_x_ * 9)
               .set_min(0.1)
@@ -736,7 +736,7 @@ class SettingsScreen : public UiScreen {
 
     {
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Volume level");
+      ImGui::Text("音量");
       ImGui::SameLine();
       float volume_level = 1;
       if (s.has_master_volume_level()) {
@@ -785,7 +785,7 @@ class SettingsScreen : public UiScreen {
 
         ImGui::TableNextColumn();
         bool has_volume_level = item->has_volume_level();
-        ImGui::InputBool("Volume level", CreateBoolField(&has_volume_level));
+        ImGui::InputBool("音量", CreateBoolField(&has_volume_level));
         if (has_volume_level) {
           float volume_level = item->has_volume_level() ? item->volume_level() : 1.0f;
           ImGui::SameLine();
@@ -797,7 +797,7 @@ class SettingsScreen : public UiScreen {
         }
 
         ImGui::TableNextColumn();
-        ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Pitch modifier")
+        ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("音调调整")
                               .set_is_optional()
                               .set_range(0.01, 100)
                               .set_step(0.02, 0.2)
@@ -806,19 +806,19 @@ class SettingsScreen : public UiScreen {
                           PROTO_FLOAT_FIELD(SoundItem, item, pitch_modifier));
       };
 
-      sound_input("Click miss", "", s.mutable_click_miss());
-      sound_input("Click hit", "", s.mutable_click_hit());
-      sound_input("Click kill", "", s.mutable_click_kill());
+      sound_input("点射未命中", "", s.mutable_click_miss());
+      sound_input("点射命中", "", s.mutable_click_hit());
+      sound_input("点射击破", "", s.mutable_click_kill());
 
-      sound_input("Tracking miss", "", s.mutable_tracking_miss());
-      sound_input("Tracking hit", "", s.mutable_tracking_hit());
-      sound_input("Tracking kill", "", s.mutable_tracking_kill());
+      sound_input("跟枪未命中", "", s.mutable_tracking_miss());
+      sound_input("跟枪命中", "", s.mutable_tracking_hit());
+      sound_input("跟枪击破", "", s.mutable_tracking_kill());
 
-      sound_input("Metronome", "", s.mutable_metronome());
-      sound_input("Reload", "", s.mutable_reload());
+      sound_input("节拍器", "", s.mutable_metronome());
+      sound_input("装填", "", s.mutable_reload());
       sound_input(
-          "Target expired",
-          "Sound played when a target is removed due to time expiring. (Pulse, Reflex sceanarios)",
+          "目标超时",
+          "目标因超时而消失时播放的音效，适用于脉冲或反应训练场景。",
           s.mutable_target_expired());
 
       ImGui::EndTable();
@@ -827,10 +827,10 @@ class SettingsScreen : public UiScreen {
     ImGui::SpacedSeparator();
 
     auto sounds_folder = app_.file_system().GetUserDataPath("resources/sounds");
-    if (ImGui::Button(std::format("{} Sounds folder", icons::kOpenInNew))) {
+    if (ImGui::Button(std::format("{} 音效文件夹", icons::kOpenInNew))) {
       OpenFolderInExplorer(sounds_folder);
     }
-    ImGui::HelpTooltip(std::format("Open \"{}\"", sounds_folder.string()));
+    ImGui::HelpTooltip(std::format("打开“{}”", sounds_folder.string()));
   }
 
   void DrawScreen() override {
@@ -848,7 +848,7 @@ class SettingsScreen : public UiScreen {
   void DrawControls() {
     {
       ImVec2 sz = ImVec2(char_x_ * 14, 0.0f);
-      if (ImGui::Button("Save", sz)) {
+      if (ImGui::Button("保存", sz)) {
         app_.settings_manager().MarkDirty();
         updater_.SaveIfChangesMade(scenario_id_);
         PopSelf();
@@ -857,7 +857,7 @@ class SettingsScreen : public UiScreen {
     {
       ImGui::SameLine();
       ImVec2 sz = ImVec2(0, 0.0f);
-      if (ImGui::Button("Cancel", sz)) {
+      if (ImGui::Button("取消", sz)) {
         PopSelf();
       }
     }
@@ -878,7 +878,11 @@ class SettingsScreen : public UiScreen {
       value = item->mapping->mapping4();
     }
 
-    if (ImGui::Button(value, ImVec2(width, 0))) {
+    static const std::unordered_map<std::string, std::string> mouse_button_labels = {
+        {"Left Click", "鼠标左键"}, {"Middle Click", "鼠标中键"}, {"Right Click", "鼠标右键"},
+        {"Mouse X1", "鼠标侧键 1"}, {"Mouse X2", "鼠标侧键 2"}};
+    auto label = mouse_button_labels.find(value);
+    if (ImGui::Button(label == mouse_button_labels.end() ? value : label->second, ImVec2(width, 0))) {
       for (KeybindItem& other_item : keybind_items_) {
         other_item.is_capturing_index = 0;
       }
@@ -935,13 +939,13 @@ class SettingsScreen : public UiScreen {
 
     float start_x = ImGui::GetCursorPosX();
 
-    if (ImGui::Button(std::format("{} Save", icons::kSave))) {
+    if (ImGui::Button(std::format("{} 保存", icons::kSave))) {
       app_.settings_manager().MarkDirty();
       updater_.SaveIfChangesMade(scenario_id_);
       PopSelf();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Cancel")) {
+    if (ImGui::Button("取消")) {
       PopSelf();
     }
 

@@ -17,13 +17,13 @@ void DrawStrafeProfile(float char_x,
   ImGui::SameLine();
   if (type == TimeOrDistance::TIME) {
     ImGui::InputJitteredFloat(
-        ImGui::InputFloatParams("Time").set_step(0.1, 0.5).set_min(0.001).set_default(1).set_width(
+        ImGui::InputFloatParams("时间").set_step(0.1, 0.5).set_min(0.001).set_default(1).set_width(
             char_x * 10),
         PROTO_JITTERED_FIELD(StrafeProfile, p, time));
     p->clear_distance();
     p->clear_distance_jitter();
   } else {
-    DrawJitteredRegionLengthEditor("Distance",
+    DrawJitteredRegionLengthEditor("距离",
                                    default_region_length_type,
                                    p->mutable_distance(),
                                    p->mutable_distance_jitter(),
@@ -32,13 +32,13 @@ void DrawStrafeProfile(float char_x,
     p->clear_time_jitter();
   }
   ImGui::InputJitteredFloat(
-      GetDefaultMultiplierInputParams("Speed multiplier").set_is_optional().set_width(char_x * 10),
+      GetDefaultMultiplierInputParams("速度倍率").set_is_optional().set_width(char_x * 10),
       PROTO_JITTERED_FIELD(StrafeProfile, p, speed_multiplier));
-  ImGui::InputJitteredFloat(GetDefaultMultiplierInputParams("Acceleration multiplier")
+  ImGui::InputJitteredFloat(GetDefaultMultiplierInputParams("加速度倍率")
                                 .set_is_optional()
                                 .set_width(char_x * 10),
                             PROTO_JITTERED_FIELD(StrafeProfile, p, acceleration_multiplier));
-  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Start speed percent")
+  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("起始速度百分比")
                         .set_is_optional()
                         .set_step(1, 10)
                         .set_min(1)
@@ -47,9 +47,9 @@ void DrawStrafeProfile(float char_x,
                     PROTO_PERCENT_FIELD(StrafeProfile, p, start_speed_percent));
   ImGui::SameLine();
   ImGui::HelpMarker(
-      "For a new target with acceleartion. What percent of max speed to start at. The default is "
-      "to start at 0 speed.");
-  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Center bias")
+      "为有加速度的新目标设置初速度，以最高速度的百分比表示。"
+      "默认从静止开始。");
+  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("向中心偏移")
                         .set_is_optional()
                         .set_step(0.1, 0.5)
                         .set_min(0.1)
@@ -58,10 +58,10 @@ void DrawStrafeProfile(float char_x,
                     PROTO_FLOAT_FIELD(StrafeProfile, p, center_bias));
   ImGui::SameLine();
   ImGui::HelpMarker(
-      "If close to the edge will shorten/lengthen the next strafe to encourage moving towards the "
-      "center. 0.10 means lengthen the strafe by 10%");
+      "靠近边缘时，通过缩短或延长下一次移动来引导目标向中心靠拢。"
+      "0.10 表示将移动距离延长 10%。");
 
-  ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("Pause time")
+  ImGui::InputJitteredFloat(ImGui::InputFloatParams::WithLabelAsId("停顿时间")
                                 .set_is_optional()
                                 .set_step(0.1, 0.2)
                                 .set_min(0)
@@ -69,11 +69,11 @@ void DrawStrafeProfile(float char_x,
                                 .set_width(char_x * 10),
                             PROTO_JITTERED_FIELD(StrafeProfile, p, pause_time));
   ImGui::SameLine();
-  ImGui::HelpMarker("Amount of time to pause at the end of the strafe in seconds");
+  ImGui::HelpMarker("每次变向移动结束时停顿的秒数");
 
   if (p->has_pause_time()) {
     ImGui::Indent();
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Pause chance")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("停顿概率")
                           .set_is_optional()
                           .set_step(1, 10)
                           .set_min(1)
@@ -81,13 +81,13 @@ void DrawStrafeProfile(float char_x,
                           .set_width(char_x * 10),
                       PROTO_PERCENT_FIELD(StrafeProfile, p, pause_chance_percent));
     ImGui::SameLine();
-    ImGui::HelpMarker("Percent chance that the target will pause at the end of the strafe");
+    ImGui::HelpMarker("每次变向移动结束时目标停顿的概率");
     ImGui::Unindent();
   } else {
     p->clear_pause_chance_percent();
   }
 
-  ImGui::InputJitteredFloat(GetDefaultMultiplierInputParams("Target radius multiplier")
+  ImGui::InputJitteredFloat(GetDefaultMultiplierInputParams("目标半径倍率")
                                 .set_is_optional()
                                 .set_width(char_x * 10),
                             PROTO_JITTERED_FIELD(StrafeProfile, p, target_radius_multiplier));
@@ -100,31 +100,31 @@ void DrawLeftRightStrafeProfiles(PtrField<ProfileListInfo> profiles_info,
                                  Field<Direction> direction_field) {
   ImGui::IdGuard cid("LeftRightProfiles");
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Bounds");
+  ImGui::Text("边界");
   ImGui::SameLine();
-  DrawOptionalRegionLengthEditor("Width",
+  DrawOptionalRegionLengthEditor("宽度",
                                  RegionLength::kXPercentValue,
                                  PROTO_PTR_FIELD(RegionLength, Bounds, bounds, width),
                                  90);
   ImGui::SameLine();
-  ImGui::HelpMarker("Constrain where the target can strafe on the wall");
+  ImGui::HelpMarker("限制目标在墙面上的移动范围");
 
   if (relative_bounds != nullptr) {
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Relative bounds");
+    ImGui::Text("相对边界");
     ImGui::SameLine();
     DrawOptionalRegionLengthEditor("RelativeWidth",
                                    RegionLength::kXPercentValue,
                                    PROTO_PTR_FIELD(RegionLength, Bounds, relative_bounds, width),
                                    40);
     ImGui::SameLine();
-    ImGui::HelpMarker("Constrain movement based on the initial target position");
+    ImGui::HelpMarker("相对于目标的初始位置限制移动范围");
   }
 
   float char_x = ImGui::GetDefaultCharSizeX();
 
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Initial left/right direction");
+  ImGui::Text("初始水平方向");
   ImGui::SameLine();
   Direction direction = direction_field.get();
   ImGui::SimpleTypeDropdown(
@@ -134,7 +134,7 @@ void DrawLeftRightStrafeProfiles(PtrField<ProfileListInfo> profiles_info,
   ImGui::SpacedSeparator();
 
   DrawProfileList("LeftRightProfileList",
-                  "Profile",
+                  "配置",
                   profiles_info,
                   profile_list,
                   std::bind_front(&DrawStrafeProfile, char_x, RegionLength::kXPercentValue));
@@ -148,29 +148,29 @@ void DrawUpDownStrafeProfiles(PtrField<ProfileListInfo> profiles_info,
   float char_x = ImGui::GetDefaultCharSizeX();
   ImGui::IdGuard cid("UpDownProfiles");
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Bounds");
+  ImGui::Text("边界");
   ImGui::SameLine();
-  DrawOptionalRegionLengthEditor("Height",
+  DrawOptionalRegionLengthEditor("高度",
                                  RegionLength::kYPercentValue,
                                  PROTO_PTR_FIELD(RegionLength, Bounds, bounds, height),
                                  90);
   ImGui::SameLine();
-  ImGui::HelpMarker("Constrain where the target can strafe on the wall");
+  ImGui::HelpMarker("限制目标在墙面上的移动范围");
 
   if (relative_bounds != nullptr) {
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Relative bounds");
+    ImGui::Text("相对边界");
     ImGui::SameLine();
     DrawOptionalRegionLengthEditor("RelativeHeight",
                                    RegionLength::kYPercentValue,
                                    PROTO_PTR_FIELD(RegionLength, Bounds, relative_bounds, height),
                                    40);
     ImGui::SameLine();
-    ImGui::HelpMarker("Constrain movement based on the initial target position");
+    ImGui::HelpMarker("相对于目标的初始位置限制移动范围");
   }
 
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Initial up/down direction");
+  ImGui::Text("初始垂直方向");
   ImGui::SameLine();
   Direction direction = direction_field.get();
   ImGui::SimpleTypeDropdown(
@@ -180,7 +180,7 @@ void DrawUpDownStrafeProfiles(PtrField<ProfileListInfo> profiles_info,
   ImGui::SpacedSeparator();
 
   DrawProfileList("UpDownProfileList",
-                  "Profile",
+                  "配置",
                   profiles_info,
                   profile_list,
                   std::bind_front(&DrawStrafeProfile, char_x, RegionLength::kYPercentValue));
@@ -194,29 +194,29 @@ void DrawForwardBackStrafeProfiles(PtrField<ProfileListInfo> profiles_info,
   float char_x = ImGui::GetDefaultCharSizeX();
   ImGui::IdGuard cid("ForwardBackProfiles");
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Bounds");
+  ImGui::Text("边界");
   ImGui::SameLine();
-  DrawOptionalRegionLengthEditor("Depth",
+  DrawOptionalRegionLengthEditor("深度",
                                  RegionLength::kDepthPercentValue,
                                  PROTO_PTR_FIELD(RegionLength, Bounds, bounds, depth),
                                  50);
   ImGui::SameLine();
-  ImGui::HelpMarker("Constrain where the target can move forward and back");
+  ImGui::HelpMarker("限制目标前后移动的范围");
 
   if (relative_bounds != nullptr) {
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Relative bounds");
+    ImGui::Text("相对边界");
     ImGui::SameLine();
     DrawOptionalRegionLengthEditor("RelativeDepth",
                                    RegionLength::kDepthPercentValue,
                                    PROTO_PTR_FIELD(RegionLength, Bounds, relative_bounds, depth),
                                    20);
     ImGui::SameLine();
-    ImGui::HelpMarker("Constrain movement based on the initial target position");
+    ImGui::HelpMarker("相对于目标的初始位置限制移动范围");
   }
 
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Initial forward/back direction");
+  ImGui::Text("初始前后方向");
   ImGui::SameLine();
   Direction direction = direction_field.get();
   ImGui::SimpleTypeDropdown(
@@ -226,7 +226,7 @@ void DrawForwardBackStrafeProfiles(PtrField<ProfileListInfo> profiles_info,
   ImGui::SpacedSeparator();
 
   DrawProfileList("ForwardBackProfileList",
-                  "Profile",
+                  "配置",
                   profiles_info,
                   profile_list,
                   std::bind_front(&DrawStrafeProfile, char_x, RegionLength::kDepthPercentValue));
@@ -303,7 +303,7 @@ StrafeInfo GetStrafeInfo(ScenarioDef& def) {
 
 void DrawStrafeTab(StrafeDirectionInfo& info) {
   if (info.strafe_direction == StrafeDirectionType::LEFT_RIGHT) {
-    if (BeginMaybeEditedTabItem("Left/Right", info.profile_list->size() > 0)) {
+    if (BeginMaybeEditedTabItem("左右", info.profile_list->size() > 0)) {
       ImGui::BeginChild("LeftRightContent");
       DrawLeftRightStrafeProfiles(info.profiles_info,
                                   info.profile_list,
@@ -317,7 +317,7 @@ void DrawStrafeTab(StrafeDirectionInfo& info) {
   }
 
   if (info.strafe_direction == StrafeDirectionType::UP_DOWN) {
-    if (BeginMaybeEditedTabItem("Up/Down", info.profile_list->size() > 0)) {
+    if (BeginMaybeEditedTabItem("上下", info.profile_list->size() > 0)) {
       ImGui::BeginChild("UpDownContent");
       DrawUpDownStrafeProfiles(info.profiles_info,
                                info.profile_list,
@@ -331,7 +331,7 @@ void DrawStrafeTab(StrafeDirectionInfo& info) {
   }
 
   if (info.strafe_direction == StrafeDirectionType::FORWARD_BACK) {
-    if (BeginMaybeEditedTabItem("Forward/Back", info.profile_list->size() > 0)) {
+    if (BeginMaybeEditedTabItem("前后", info.profile_list->size() > 0)) {
       ImGui::BeginChild("ForwardBackContent");
       DrawForwardBackStrafeProfiles(info.profiles_info,
                                     info.profile_list,

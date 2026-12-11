@@ -31,12 +31,12 @@ bool UpdateBundlePackOnBackgroundThread(const std::filesystem::path& write_path,
   }
   std::shared_ptr<BundlePack> pack = ConvertZipToBundlePack(download.content);
   if (!pack) {
-    Logger::get()->warn("Failed to convert bundle pack zip file. {}", url);
+    Logger::get()->warn("无法转换合集压缩文件。{}", url);
     return false;
   }
 
   if (pack->items_size() <= 0) {
-    Logger::get()->warn("Downloaded bundle pack has no items. {}", url);
+    Logger::get()->warn("下载的合集为空。{}", url);
     return false;
   }
 
@@ -57,7 +57,7 @@ class BundlePackUpdateDialogImpl : public BundlePackUpdateDialog {
     auto bundles_dir = app_.file_system().GetUserDataPath("bundles");
     for (const Item& item : items) {
       if (!IsValidBundlePackName(item.bundle_pack_name)) {
-        Logger::get()->warn("Refusing to update bundle pack with invalid name \"{}\"",
+        Logger::get()->warn("合集名称“{}”无效，无法更新",
                             item.bundle_pack_name);
         complete_packs_[item.bundle_pack_name] = false;
         continue;
@@ -100,11 +100,11 @@ class BundlePackUpdateDialogImpl : public BundlePackUpdateDialog {
       DrawCompletePacksList();
       float elapsed_seconds = download_stopwatch_.GetElapsedSeconds();
       for (auto& entry : update_futures_) {
-        ImGui::TextFmt("Downloading {} - {:.1f}s", entry.first, elapsed_seconds);
+        ImGui::TextFmt("正在下载 {}（{:.1f} 秒）", entry.first, elapsed_seconds);
       }
       if (elapsed_seconds > 10) {
         ImGui::SpacedSeparator();
-        if (ImGui::Button("Cancel")) {
+        if (ImGui::Button("取消")) {
           ClosePopupAndCleanup();
         }
       }
@@ -129,7 +129,7 @@ class BundlePackUpdateDialogImpl : public BundlePackUpdateDialog {
     if (any_updated && shown_updating_screen_count_ < 5) {
       DrawCompletePacksList();
       ImGui::SpacedSeparator();
-      ImGui::Text("Loading bundles");
+      ImGui::Text("正在加载资源包");
       shown_updating_screen_count_++;
       return;
     }
@@ -149,9 +149,9 @@ class BundlePackUpdateDialogImpl : public BundlePackUpdateDialog {
     DrawCompletePacksList();
     ImGui::SpacedSeparator();
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Some updates failed");
+    ImGui::Text("部分更新失败");
     ImGui::SameLine();
-    if (ImGui::Button("Ok")) {
+    if (ImGui::Button("确定")) {
       *updated_bundle_packs_out = updated_packs;
       ClosePopupAndCleanup();
     }

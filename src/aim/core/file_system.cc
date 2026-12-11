@@ -7,8 +7,8 @@
 #include "aim/common/files.h"
 #include "aim/common/log.h"
 
-ABSL_FLAG(std::string, af_user_path, "", "An explicit path to use for the user folder.");
-ABSL_FLAG(std::string, af_user_app_name, "FpsAimForge", "App name to use for the user folder.");
+ABSL_FLAG(std::string, af_user_path, "", "指定用户数据目录的路径。");
+ABSL_FLAG(std::string, af_user_app_name, "FpsAimForge", "指定用户数据目录使用的应用名称。");
 
 namespace aim {
 namespace {

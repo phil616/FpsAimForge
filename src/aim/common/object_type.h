@@ -16,15 +16,15 @@ enum class ObjectType : int {
 static std::string ObjectTypeToString(ObjectType t) {
   switch (t) {
     case ObjectType::PLAYLIST:
-      return "Playlist";
+      return "训练列表";
     case ObjectType::SCENARIO:
-      return "Scenario";
+      return "场景";
     case ObjectType::THEME:
-      return "Theme";
+      return "主题";
     case ObjectType::CROSSHAIR:
-      return "Crosshair";
+      return "准星";
     case ObjectType::GUIDE:
-      return "Guide";
+      return "指南";
     default:
       break;
   }

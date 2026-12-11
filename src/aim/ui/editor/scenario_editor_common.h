@@ -60,81 +60,81 @@ void VectorEditor(ImGui::InputFloatParams params, StoredVec3* v);
 void DrawOverridesEditor(const char* id, ScenarioOverrides* overrides, bool is_levels = false);
 
 inline const std::vector<std::pair<Room::TypeCase, std::string>> kRoomTypes{
-    {Room::kSimpleRoom, "Box"},
-    {Room::kCylinderRoom, "Cylinder"},
-    {Room::kBarrelRoom, "Barrel"},
+    {Room::kSimpleRoom, "长方体"},
+    {Room::kCylinderRoom, "圆柱"},
+    {Room::kBarrelRoom, "桶形"},
 };
 
 inline const std::vector<std::pair<RegionLength::TypeCase, std::string>> kRegionLengthTypes{
-    {RegionLength::kValue, "value"},
-    {RegionLength::kXPercentValue, "width%"},
-    {RegionLength::kYPercentValue, "height%"},
-    {RegionLength::kDepthPercentValue, "depth%"},
+    {RegionLength::kValue, "数值"},
+    {RegionLength::kXPercentValue, "宽度%"},
+    {RegionLength::kYPercentValue, "高度%"},
+    {RegionLength::kDepthPercentValue, "深度%"},
 };
 
 enum class TimeOrDistance { TIME, DISTANCE };
 inline const std::vector<std::pair<TimeOrDistance, std::string>> kTimeOrDistance{
-    {TimeOrDistance::DISTANCE, "Distance"},
-    {TimeOrDistance::TIME, "Time"},
+    {TimeOrDistance::DISTANCE, "距离"},
+    {TimeOrDistance::TIME, "时间"},
 };
 
 inline const std::vector<std::pair<Direction, std::string>> kLeftRightDirections{
-    {Direction::DIRECTION_POSITIVE, "Right"},
-    {Direction::DIRECTION_NEGATIVE, "Left"},
-    {Direction::DIRECTION_IN, "Towards center"},
-    {Direction::DIRECTION_OUT, "Away from center"},
-    {Direction::DIRECTION_RANDOM, "Random"},
+    {Direction::DIRECTION_POSITIVE, "右"},
+    {Direction::DIRECTION_NEGATIVE, "左"},
+    {Direction::DIRECTION_IN, "朝向中心"},
+    {Direction::DIRECTION_OUT, "远离中心"},
+    {Direction::DIRECTION_RANDOM, "随机"},
 };
 
 inline const std::vector<std::pair<Direction, std::string>> kUpDownDirections{
-    {Direction::DIRECTION_POSITIVE, "Up"},
-    {Direction::DIRECTION_NEGATIVE, "Down"},
-    {Direction::DIRECTION_IN, "Towards center"},
-    {Direction::DIRECTION_OUT, "Away from center"},
-    {Direction::DIRECTION_RANDOM, "Random"},
+    {Direction::DIRECTION_POSITIVE, "上"},
+    {Direction::DIRECTION_NEGATIVE, "下"},
+    {Direction::DIRECTION_IN, "朝向中心"},
+    {Direction::DIRECTION_OUT, "远离中心"},
+    {Direction::DIRECTION_RANDOM, "随机"},
 };
 
 inline const std::vector<std::pair<Direction, std::string>> kForwardBackDirections{
-    {Direction::DIRECTION_POSITIVE, "Forward"},
-    {Direction::DIRECTION_NEGATIVE, "Back"},
-    {Direction::DIRECTION_IN, "Towards center"},
-    {Direction::DIRECTION_OUT, "Away from center"},
-    {Direction::DIRECTION_RANDOM, "Random"},
+    {Direction::DIRECTION_POSITIVE, "前"},
+    {Direction::DIRECTION_NEGATIVE, "后"},
+    {Direction::DIRECTION_IN, "朝向中心"},
+    {Direction::DIRECTION_OUT, "远离中心"},
+    {Direction::DIRECTION_RANDOM, "随机"},
 };
 
 inline const std::vector<std::pair<ShotType::TypeCase, std::string>> kShotTypes{
-    {ShotType::kClickSingle, "Click"},
-    {ShotType::kTrackingInvincible, "Tracking"},
-    {ShotType::kTrackingKill, "Switching"},
-    {ShotType::kPoke, "Poke"},
-    {ShotType::kTrackingProximity, "Proximity tracking"},
-    {ShotType::kPokeInstant, "Instant poke"},
-    {ShotType::kClickMulti, "Multi click"},
+    {ShotType::kClickSingle, "点射"},
+    {ShotType::kTrackingInvincible, "跟枪"},
+    {ShotType::kTrackingKill, "切换目标"},
+    {ShotType::kPoke, "瞄准触发"},
+    {ShotType::kTrackingProximity, "中心跟踪"},
+    {ShotType::kPokeInstant, "即时触发"},
+    {ShotType::kClickMulti, "多次点射"},
 };
 extern const std::unordered_map<ShotType::TypeCase, std::string> kShotTypeDisplayNameMap;
 
 inline const std::vector<std::pair<ScenarioDef::TypeCase, std::string>> kScenarioTypes{
-    {ScenarioDef::kStaticDef, "Static"},
-    {ScenarioDef::kStrafeDef, "Strafe"},
-    {ScenarioDef::kBounceDef, "Bounce"},
-    {ScenarioDef::kLinearDef, "Linear"},
-    {ScenarioDef::kReferenceDef, "Reference"},
-    {ScenarioDef::kWallWanderDef, "Wall Wander"},
-    {ScenarioDef::kCenteringDef, "Centering"},
-    {ScenarioDef::kWaypointDef, "Waypoint"},
-    {ScenarioDef::kBarrelDef, "Barrel"},
-    {ScenarioDef::kCircleDef, "Circle"},
-    {ScenarioDef::kWallArcDef, "Wall Arc"},
-    {ScenarioDef::kSineDef, "Sine"},
-    {ScenarioDef::kAngleStrafeDef, "Angle Strafe"},
+    {ScenarioDef::kStaticDef, "静止"},
+    {ScenarioDef::kStrafeDef, "变向"},
+    {ScenarioDef::kBounceDef, "弹跳"},
+    {ScenarioDef::kLinearDef, "直线"},
+    {ScenarioDef::kReferenceDef, "引用"},
+    {ScenarioDef::kWallWanderDef, "墙面游走"},
+    {ScenarioDef::kCenteringDef, "定线跟踪"},
+    {ScenarioDef::kWaypointDef, "路径点"},
+    {ScenarioDef::kBarrelDef, "桶形"},
+    {ScenarioDef::kCircleDef, "圆形"},
+    {ScenarioDef::kWallArcDef, "墙面弧线"},
+    {ScenarioDef::kSineDef, "正弦"},
+    {ScenarioDef::kAngleStrafeDef, "斜向变向"},
 };
 extern const std::unordered_map<ScenarioDef::TypeCase, std::string> kScenarioTypeDisplayNameMap;
 
 inline const std::vector<std::pair<TargetRegion::TypeCase, std::string>> kRegionTypes{
-    {TargetRegion::kRectangle, "Rectangle"},
-    {TargetRegion::kCircle, "Circle"},
-    {TargetRegion::kEllipse, "Ellipse"},
-    {TargetRegion::kPoint, "Point"},
+    {TargetRegion::kRectangle, "矩形"},
+    {TargetRegion::kCircle, "圆形"},
+    {TargetRegion::kEllipse, "椭圆"},
+    {TargetRegion::kPoint, "点"},
 };
 
 void DrawScoreTargetsEditor(PtrField<ScoreTargets> score_targets);

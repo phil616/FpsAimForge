@@ -398,7 +398,7 @@ class AimDbImpl : public AimDb {
       return initialization_error_;
     }
     if (db_ == nullptr) {
-      return "Unable to create AimDb.";
+      return "无法创建训练数据库。";
     }
     return {};
   }

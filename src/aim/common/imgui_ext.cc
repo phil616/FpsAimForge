@@ -171,10 +171,10 @@ bool NotificationPopup::Draw() {
   if (popup_.BeginModal()) {
     ImGui::Text(text_);
 
-    float button_width = ImGui::CalcTextSize("OK").x + ImGui::GetStyle().FramePadding.x * 2.0f;
+    float button_width = ImGui::CalcTextSize("确定").x + ImGui::GetStyle().FramePadding.x * 2.0f;
     ImGui::SetCursorPosX((ImGui::GetWindowSize().x - button_width) * 0.5f);
 
-    if (ImGui::Button("Ok")) {
+    if (ImGui::Button("确定")) {
       confirmed = true;
       text_ = "";
       popup_.Close();
@@ -440,7 +440,7 @@ void InputStoredColor(const std::string& id, aim::StoredColor* stored_color, flo
 
   ImGui::SameLine();
   ImGui::Text("%s", aim::icons::kClose);
-  ImGui::HelpTooltip("Multiply color by value");
+  ImGui::HelpTooltip("颜色乘以系数");
 
   ImGui::SameLine();
   ImGui::InputFloat(ImGui::InputFloatParams("ColorMultiplier")
@@ -521,13 +521,13 @@ std::optional<std::string> MultilineTextEntryDialog::Draw(bool can_set) {
                               ImGuiInputTextFlags_AllowTabInput);
     ImGui::Spacing();
     if (can_set) {
-      if (ImGui::Button("Set")) {
+      if (ImGui::Button("设置")) {
         result = text_;
         popup_.Close();
       }
       ImGui::SameLine();
     }
-    if (ImGui::Button("Cancel")) {
+    if (ImGui::Button("取消")) {
       popup_.Close();
     }
     popup_.End();

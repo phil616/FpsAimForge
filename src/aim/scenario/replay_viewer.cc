@@ -108,14 +108,14 @@ void DrawMouseSpeedsPlot(float now, float t_step, std::span<float> mouse_speeds,
     return;
   }
 
-  ImPlot::SetupAxis(ImAxis_X1, "Time", ImPlotAxisFlags_NoDecorations);
-  ImPlot::SetupAxis(ImAxis_Y1, "Speed", ImPlotAxisFlags_NoDecorations);
+  ImPlot::SetupAxis(ImAxis_X1, "时间", ImPlotAxisFlags_NoDecorations);
+  ImPlot::SetupAxis(ImAxis_Y1, "速度", ImPlotAxisFlags_NoDecorations);
 
   ImPlot::SetupAxisLimits(ImAxis_X1, 0, t_step * mouse_speeds.size(), ImPlotCond_Always);
   ImPlot::SetupAxisLimits(ImAxis_Y1, 0, max_speed, ImPlotCond_Always);
 
   // ImPlot::PlotShaded("Score History", times.data(), scores.data(), scores.size(), 0);
-  ImPlot::PlotLineG("Speeds", point_getter, &mouse_data, mouse_speeds.size());
+  ImPlot::PlotLineG("速度", point_getter, &mouse_data, mouse_speeds.size());
 
   /*
   if (ImPlot::IsPlotHovered()) {
@@ -128,8 +128,8 @@ void DrawMouseSpeedsPlot(float now, float t_step, std::span<float> mouse_speeds,
       float x_val = mouse_pos.x;
       float y_val = scores[closest_index];
       ImGui::BeginTooltip();
-      ImGui::Text("Score: %.2f", y_val);
-      ImGui::Text("Time: %.2f", x_val);
+      ImGui::Text("分数：%.2f", y_val);
+      ImGui::Text("时间：%.2f", x_val);
       ImGui::EndTooltip();
 
       ImPlot::SetNextMarkerStyle(
@@ -444,7 +444,7 @@ class ReplayViewerScreen : public Screen {
     ImGui::Text("fps: %d", (int)ImGui::GetIO().Framerate);
     ImGui::SameLine();
     ImGui::InfoMarker(
-        std::format("Approximate file size: {:.2f}mb", replay_->GetApproximateSizeMb()));
+        std::format("估计文件大小：{:.2f} MB", replay_->GetApproximateSizeMb()));
 
     ImGui::SameLine();
     ImGui::SetButtonCursorAtRight(icons::kLogout);
@@ -452,16 +452,16 @@ class ReplayViewerScreen : public Screen {
       PopSelf();
     }
 
-    ImGui::Text("recorded fps: %d", replay_->replay_fps);
+    ImGui::Text("录制帧率：%d", replay_->replay_fps);
 
     float score = replay_view_->GetCurrentScore();
     if (score > 0) {
-      ImGui::TextFmt("score: {}", MaybeIntToString(score, 2));
+      ImGui::TextFmt("分数：{}", MaybeIntToString(score, 2));
     }
 
     if (has_click_events_) {
       const auto& durations = replay_view_->GetPreviousClickDurations();
-      ImGui::Text("click times");
+      ImGui::Text("点击时间");
       ImGui::Indent();
       if (durations.size() > 0) {
         for (int i = std::max<int>(0, durations.size() - 20); i < durations.size(); ++i) {
@@ -493,7 +493,7 @@ class ReplayViewerScreen : public Screen {
 
     i64 frame_number = replay_view_->GetCurrentFrameNumber();
     if (IsValidIndex(mouse_speeds_, frame_number)) {
-      ImGui::TextFmt("mouse speed: {}", MaybeIntToString(mouse_speeds_[frame_number], 0));
+      ImGui::TextFmt("鼠标速度：{}", MaybeIntToString(mouse_speeds_[frame_number], 0));
     }
 
     ImGui::SetCursorAtBottom(ImGui::GetFrameHeight() * 1.5);

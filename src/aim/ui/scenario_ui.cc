@@ -48,7 +48,7 @@ class ScenariosComponentImpl : public ScenariosComponent {
   void DrawScenarioBrowserPanel() {
     ImGui::IdGuard cid("ScenarioBrowser");
     ImGui::Spacing();
-    if (ImGui::Button(std::format("{} Scenario", icons::kAdd))) {
+    if (ImGui::Button(std::format("{} 场景", icons::kAdd))) {
       ScenarioEditorOptions opts;
       opts.scenario_name = "";
       opts.is_new_copy = true;
@@ -123,15 +123,15 @@ class ScenariosComponentImpl : public ScenariosComponent {
 
       if (evaluated_def->score_targets().target_score() > 0) {
         ImGui::AlignTextToFramePadding();
-        ImGui::TextFmt("Target score: {}",
+        ImGui::TextFmt("目标分数：{}",
                        MaybeIntToString(evaluated_def->score_targets().target_score(), 1));
       }
 
       ImGui::AlignTextToFramePadding();
       std::string l_string = MaybeIntToString(evaluated_def->level_overrides().level_offset(), 1);
-      ImGui::TextFmt("Base level: {}", l_string);
+      ImGui::TextFmt("基础等级：{}", l_string);
       ImGui::SameLine();
-      ImGui::HelpMarker(std::format("Scenario \"{}\" is equivalent to \"{} L{}\"",
+      ImGui::HelpMarker(std::format("场景“{}”等同于“{} L{}”",
                                     name_info.base_name,
                                     name_info.base_name,
                                     l_string));
@@ -142,13 +142,13 @@ class ScenariosComponentImpl : public ScenariosComponent {
       ImGui::IdGuard cid("HighScore");
       ImGui::SpacedSeparator();
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("High score");
+      ImGui::Text("最高分");
       ImGui::SameLine();
       if (ImGui::Button(MaybeIntToString(stats.high_score_stats.score))) {
         app_.GetCurrentScreen()->PushNextScreen(
             CreateStatsScreen(item.name, stats.high_score_stats.stats_id, false));
       }
-      ImGui::HelpTooltip("View stats for run.");
+      ImGui::HelpTooltip("查看本次训练的统计。");
       std::string high_score_time = GetHowLongAgoStringFromEpochSeconds(
           stats.high_score_stats.epoch_seconds, GetNowEpochSeconds());
       ImGui::SameLine();
@@ -158,16 +158,16 @@ class ScenariosComponentImpl : public ScenariosComponent {
           stats.last_run_stats.epoch_seconds, GetNowEpochSeconds());
       ImGui::AlignTextToFramePadding();
       if (stats.total_runs == 1) {
-        ImGui::TextFmt("1 run ({})", last_run_str);
+        ImGui::TextFmt("1 次训练（{}）", last_run_str);
       } else {
-        ImGui::TextFmt("{} runs ({})", stats.total_runs, last_run_str);
+        ImGui::TextFmt("{} 次训练（{}）", stats.total_runs, last_run_str);
       }
       ImGui::SameLine();
       if (ImGui::Button(icons::kQueryStats)) {
         app_.GetCurrentScreen()->PushNextScreen(
             CreateStatsScreen(item.name, app_.stats_manager().GetLatestRunId(item.name), false));
       }
-      ImGui::HelpTooltip("View stats for all runs");
+      ImGui::HelpTooltip("查看全部训练统计");
     }
 
     std::string description = FirstNonEmpty(item.unevaluated_def.description(),
@@ -191,11 +191,11 @@ class ScenariosComponentImpl : public ScenariosComponent {
       ImGui::SpacedSeparator();
       ImGui::IdGuard cid("ReferencedScenario");
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Referenced scenario");
+      ImGui::Text("引用的场景");
       ImGui::SameLine();
       ImGui::HelpMarker(
-          "This scenario references/extends the following scenario. Editing the referenced "
-          "scenario will alter the behavior of this scenario.");
+          "此场景以以下场景为基础。修改被引用的场景"
+          "也会改变当前场景的行为。");
       ImGui::SameLine();
       if (ImGui::Button(referenced_scenario)) {
         app_.scenario_manager().SetCurrentScenario(referenced_scenario);
@@ -205,11 +205,11 @@ class ScenariosComponentImpl : public ScenariosComponent {
 
     if (!referencing_scenarios_.empty()) {
       ImGui::SpacedSeparator();
-      ImGui::Text("Referencing scenarios");
+      ImGui::Text("引用此场景的场景");
       ImGui::SameLine();
       ImGui::HelpMarker(
-          "Scenarios that extend this scenario. Changing this scenario would change the following "
-          "ones too.");
+          "以下场景以当前场景为基础。修改当前场景"
+          "也会影响它们。");
       ImGui::Indent();
       ImGui::LoopId loop_id;
       for (const std::string& name : referencing_scenarios_) {
@@ -226,7 +226,7 @@ class ScenariosComponentImpl : public ScenariosComponent {
     {
       ImGui::IdGuard playlist_id("RelatedPlaylists");
       ImGui::SpacedSeparator();
-      ImGui::Text("Related playlists");
+      ImGui::Text("相关训练列表");
       ImGui::Indent();
       auto related_playlist_button = [](const std::string& name, Application& app) {
         if (ImGui::Button(name)) {
@@ -256,7 +256,7 @@ class ScenariosComponentImpl : public ScenariosComponent {
     {
       ImGui::IdGuard playlist_id("RelatedGuides");
       ImGui::SpacedSeparator();
-      ImGui::Text("Related guides");
+      ImGui::Text("相关指南");
       ImGui::Indent();
       auto related_guide_button = [](const std::string& name, Application& app) {
         if (ImGui::Button(name)) {
@@ -277,7 +277,7 @@ class ScenariosComponentImpl : public ScenariosComponent {
     {
       ImGui::IdGuard playlist_id("RelatedScenarios");
       ImGui::SpacedSeparator();
-      ImGui::Text("Scenario variations");
+      ImGui::Text("场景变体");
       ImGui::Indent();
       auto related_scenario_button = [this](const std::string& name) {
         if (ImGui::Button(name)) {

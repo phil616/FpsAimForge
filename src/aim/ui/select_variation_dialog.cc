@@ -66,23 +66,23 @@ bool SelectVariationDialog::Draw(std::string* updated_name) {
 
     ImGui::Spacing();
 
-    if (ImGui::Button("Select")) {
+    if (ImGui::Button("选择")) {
       selected = true;
       popup_.Close();
     }
 
     ImGui::SameLine();
-    if (ImGui::Button("Clear")) {
+    if (ImGui::Button("清除")) {
       NameInfo cleared = name_info_;
       cleared.ClearVariations();
       name_info_ = cleared;
       selected = true;
       popup_.Close();
     }
-    ImGui::HelpTooltip("Clear variation");
+    ImGui::HelpTooltip("清除变体");
 
     ImGui::SameLine();
-    if (ImGui::Button("Cancel")) {
+    if (ImGui::Button("取消")) {
       popup_.Close();
     }
     float char_x = ImGui::GetDefaultCharSizeX();
@@ -95,7 +95,7 @@ bool SelectVariationDialog::Draw(std::string* updated_name) {
         base_level = scenario->level_overrides().level_offset();
       }
     }
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Level")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("等级")
                           .set_is_optional()
                           .set_step(1, 2)
                           .set_default(base_level)
@@ -103,7 +103,7 @@ bool SelectVariationDialog::Draw(std::string* updated_name) {
                       CreateOptionalFloatField(&name_info_.level));
     if (name_info_.level && base_level != 1) {
       ImGui::SameLine();
-      ImGui::TextDisabledFmt("Base level: {}", MaybeIntToString(base_level, 1));
+      ImGui::TextDisabledFmt("基础等级：{}", MaybeIntToString(base_level, 1));
     }
     ImGui::SpacedSeparator();
 
@@ -114,41 +114,41 @@ bool SelectVariationDialog::Draw(std::string* updated_name) {
                                            .set_default(10)
                                            .set_width(char_x * 10);
 
-    ImGui::InputFloat(default_percent_param.clone().set_id_and_label("Larger"),
+    ImGui::InputFloat(default_percent_param.clone().set_id_and_label("增大目标"),
                       CreateOptionalFloatField(&name_info_.radius_larger));
 
-    ImGui::InputFloat(default_percent_param.clone().set_max(99).set_id_and_label("Smaller"),
+    ImGui::InputFloat(default_percent_param.clone().set_max(99).set_id_and_label("缩小目标"),
                       CreateOptionalFloatField(&name_info_.radius_smaller));
 
     ImGui::SpacedSeparator();
 
-    ImGui::InputFloat(default_percent_param.clone().set_id_and_label("Faster"),
+    ImGui::InputFloat(default_percent_param.clone().set_id_and_label("加速"),
                       CreateOptionalFloatField(&name_info_.faster));
 
-    ImGui::InputFloat(default_percent_param.clone().set_max(99).set_id_and_label("Slower"),
+    ImGui::InputFloat(default_percent_param.clone().set_max(99).set_id_and_label("减速"),
                       CreateOptionalFloatField(&name_info_.slower));
 
     ImGui::SpacedSeparator();
 
-    ImGui::InputFloat(default_percent_param.clone().set_min(-99).set_id_and_label("Wider"),
+    ImGui::InputFloat(default_percent_param.clone().set_min(-99).set_id_and_label("加宽"),
                       CreateOptionalFloatField(&name_info_.wider));
 
-    ImGui::InputFloat(default_percent_param.clone().set_min(-99).set_id_and_label("Taller"),
+    ImGui::InputFloat(default_percent_param.clone().set_min(-99).set_id_and_label("增高"),
                       CreateOptionalFloatField(&name_info_.taller));
 
-    ImGui::InputFloat(default_percent_param.clone().set_id_and_label("Wall larger"),
+    ImGui::InputFloat(default_percent_param.clone().set_id_and_label("增大墙面"),
                       CreateOptionalFloatField(&name_info_.wall_larger));
-    ImGui::InputFloat(default_percent_param.clone().set_min(-99).set_id_and_label("Wall smaller"),
+    ImGui::InputFloat(default_percent_param.clone().set_min(-99).set_id_and_label("缩小墙面"),
                       CreateOptionalFloatField(&name_info_.wall_smaller));
 
     ImGui::SpacedSeparator();
 
-    ImGui::InputBool("Poke", CreateBoolField(&name_info_.is_poke));
-    ImGui::InputBool("Move", CreateBoolField(&name_info_.is_move));
+    ImGui::InputBool("瞄准触发", CreateBoolField(&name_info_.is_poke));
+    ImGui::InputBool("移动", CreateBoolField(&name_info_.is_move));
     ImGui::SameLine();
-    ImGui::HelpMarker("Force enable WASD movement.");
+    ImGui::HelpMarker("强制启用 WASD 移动。");
 
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Duration")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("时长")
                           .set_is_optional()
                           .set_step(5, 10)
                           .set_default(45)
@@ -164,7 +164,7 @@ bool SelectVariationDialog::Draw(std::string* updated_name) {
     ImGui::SpacedSeparator();
 
     // Sensitivity variation selection
-    ImGui::Text("Sensitivity");
+    ImGui::Text("灵敏度");
     ImGui::Indent();
 
     ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("cm/360")

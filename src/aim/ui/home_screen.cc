@@ -48,9 +48,9 @@ class SetInitialDpiDialog {
     std::optional<int> set_dpi;
     if (popup_.Begin()) {
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("What is your mouse DPI?");
+      ImGui::Text("你的鼠标 DPI 是多少？");
       ImGui::SameLine();
-      ImGui::HelpMarker("DPI is used to calculate sensitivity given a cm/360 value.");
+      ImGui::HelpMarker("程序根据 DPI 和转身一圈所需的鼠标移动距离（cm/360）计算灵敏度。");
 
       if (ImGui::Button("400")) {
         set_dpi = 400;
@@ -79,7 +79,7 @@ class SetInitialDpiDialog {
       if (!is_valid) {
         ImGui::BeginDisabled();
       }
-      if (ImGui::Button("Set")) {
+      if (ImGui::Button("设置")) {
         set_dpi = dpi_input_value_;
       }
       if (!is_valid) {
@@ -191,7 +191,7 @@ class HomeScreen : public UiScreen {
     std::optional<ScenarioDef> evaluated_def =
         app_.scenario_manager().GetEvaluatedScenarioDef(current_scenario.name);
     if (!evaluated_def) {
-      std::string msg = std::format("Unable to evaluate scenario \"{}\".\n{}",
+      std::string msg = std::format("无法计算场景“{}”。\n{}",
                                     current_scenario.name,
                                     MessageToJson(current_scenario.unevaluated_def));
       Logger::get()->warn("{}", msg);
@@ -202,7 +202,7 @@ class HomeScreen : public UiScreen {
     std::shared_ptr<Screen> running_scenario = CreateScenario(params);
     if (!running_scenario) {
       std::string msg = std::format(
-          "Invalid scenario \"{}\".\n{}", current_scenario.name, MessageToJson(params.def));
+          "场景“{}”无效。\n{}", current_scenario.name, MessageToJson(params.def));
       Logger::get()->warn("{}", msg);
       notification_popup_.NotifyOpen(msg);
       return;
@@ -373,7 +373,7 @@ class HomeScreen : public UiScreen {
             false)) {
       app_.local_store().PutBool(kLeftNavCollapsedKey, !left_nav_collapsed);
     }
-    ImGui::HelpTooltip(left_nav_collapsed ? "Expand" : "Collapse");
+    ImGui::HelpTooltip(left_nav_collapsed ? "展开" : "收起");
 
     ImGui::SpacedSeparator();
 
@@ -389,19 +389,19 @@ class HomeScreen : public UiScreen {
           }
         };
 
-    item_selectable(icons::kMap, "Guides", AppScreen::GUIDES);
-    item_selectable(icons::kList, "Playlists", AppScreen::PLAYLISTS);
-    item_selectable(icons::kCenterFocusWeak, "Scenarios", AppScreen::SCENARIOS);
-    item_selectable(icons::kAutoAwesomeMotion, "Bundles", AppScreen::BUNDLES);
+    item_selectable(icons::kMap, "指南", AppScreen::GUIDES);
+    item_selectable(icons::kList, "训练列表", AppScreen::PLAYLISTS);
+    item_selectable(icons::kCenterFocusWeak, "场景", AppScreen::SCENARIOS);
+    item_selectable(icons::kAutoAwesomeMotion, "资源包", AppScreen::BUNDLES);
     auto latest_run = app_.stats_manager().GetLatestRun();
     if (latest_run) {
       auto* icon = icons::kAssignment;
-      std::string text = left_nav_collapsed ? icon : std::format("{} Results", icon);
+      std::string text = left_nav_collapsed ? icon : std::format("{} 训练结果", icon);
       if (ImGui::Selectable(text.c_str(), false)) {
         PushNextScreen(CreateStatsScreen(latest_run->scenario_name, latest_run->run_id, false));
       }
       if (left_nav_collapsed) {
-        ImGui::HelpTooltip("Results", tooltip_delay_seconds);
+        ImGui::HelpTooltip("训练结果", tooltip_delay_seconds);
       }
     }
 
@@ -413,12 +413,12 @@ class HomeScreen : public UiScreen {
       ImGui::SetCursorAtBottom(ImGui::GetFrameHeight() * 3);
 
       std::string init_txt =
-          std::format("{:.2f}s init", app_.state().initialization_times.total.GetSeconds());
+          std::format("初始化 {:.2f} 秒", app_.state().initialization_times.total.GetSeconds());
       ImGui::Text(init_txt);
       ImGui::HelpTooltip(init_txt);
 
       std::string bundle_txt = std::format(
-          "{:.2f}s bundle", app_.state().initialization_times.load_bundles.GetSeconds());
+          "加载资源包 {:.2f} 秒", app_.state().initialization_times.load_bundles.GetSeconds());
       ImGui::Text(bundle_txt);
       ImGui::HelpTooltip(bundle_txt);
 

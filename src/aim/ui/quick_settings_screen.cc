@@ -111,11 +111,11 @@ class QuickSettingsScreen : public UiScreen {
   void DrawScreenInternal() {
     const ScreenInfo& screen = app_.screen_info();
     auto medium_font = app_.font_manager().UseMedium();
-    if (ImGui::Button(std::format("{} Settings", icons::kSettings))) {
+    if (ImGui::Button(std::format("{} 设置", icons::kSettings))) {
       PushNextScreen(CreateSettingsScreen(scenario_name_));
       went_to_settings_ = true;
     }
-    if (ImGui::Button(std::format("{} Themes", icons::kPalette))) {
+    if (ImGui::Button(std::format("{} 主题", icons::kPalette))) {
       ThemeEditorOptions opts;
       opts.selected_theme = updater_.settings.theme_name();
       PushNextScreen(CreateThemeEditorScreen(opts));
@@ -128,7 +128,7 @@ class QuickSettingsScreen : public UiScreen {
       ImGui::Spacing();
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Themes");
+      ImGui::Text("主题");
       // Display a few of the recent themes as direct buttons to click.
       ImGui::LoopId lid;
       for (int i = 0; i < std::min<int>(10, theme_names_.size()); ++i) {
@@ -145,7 +145,7 @@ class QuickSettingsScreen : public UiScreen {
       ImGui::Spacing();
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Crosshairs");
+      ImGui::Text("准星");
 
       // Display a few of the recent crosshairs as direct buttons to click.
       for (int i = 0; i < std::min<int>(8, crosshair_names_.size()); ++i) {
@@ -176,7 +176,7 @@ class QuickSettingsScreen : public UiScreen {
                                  ? MaybeIntToString(updater_.settings.cm_per_360())
                                  : MaybeIntToString(updater_.settings.metronome_bpm());
       std::string top_help =
-          type_ == QuickSettingsType::DEFAULT ? "Scroll to adjust cm/360" : "Scroll to adjust BPM";
+          type_ == QuickSettingsType::DEFAULT ? "滚动滚轮调整 cm/360 灵敏度" : "滚动滚轮调整节拍速度（BPM）";
       float text_size = ImGui::CalcTextSize(top_text.c_str()).x;
       ImGui::SetCursorPosX((screen.width - text_size) / 2.0);
       ImGui::TextFmt("{}{}", top_text, icons::kHeight);
@@ -206,36 +206,36 @@ class QuickSettingsScreen : public UiScreen {
       //                   PROTO_FLOAT_FIELD(Settings, &updater_.settings, cm_per_360));
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Theme");
+      ImGui::Text("主题");
       ImGui::SameLine();
       ImGui::SimpleDropdown(
           "ThemeDropdown", updater_.settings.mutable_theme_name(), theme_names_, char_size.x * 20);
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Crosshair");
+      ImGui::Text("准星");
       ImGui::SameLine();
       ImGui::SimpleDropdown("CrosshairDropdown",
                             updater_.settings.mutable_current_crosshair_name(),
                             crosshair_names_,
                             char_size.x * 18);
 
-      ImGui::InputBool("Auto hold tracking",
+      ImGui::InputBool("跟枪时自动按住开火键",
                        PROTO_BOOL_FIELD(Settings, &updater_.settings, auto_hold_tracking));
       ImGui::InputBool(
-          "Show health bars",
+          "显示血条",
           PROTO_BOOL_FIELD(HealthBarSettings, updater_.settings.mutable_health_bar(), show));
 
-      ImGui::InputBool("Save settings per scenario",
+      ImGui::InputBool("按场景保存设置",
                        InvertBoolField(PROTO_BOOL_FIELD(
                            Settings, &updater_.settings, disable_per_scenario_settings)));
 
       auto* movement = updater_.settings.mutable_movement();
-      ImGui::InputBool(ImGui::InputBoolParams("EnableMovement").set_label("Enable movement"),
+      ImGui::InputBool(ImGui::InputBoolParams("EnableMovement").set_label("允许移动"),
                        PROTO_BOOL_FIELD(MovementSettings, movement, enable_movement));
       ImGui::SameLine();
-      ImGui::HelpMarker("Enables WASD like movement of camera. Movement does not change scoring.");
+      ImGui::HelpMarker("使用 WASD 等移动键移动相机。移动不影响计分。");
 
-      ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Movement speed multiplier")
+      ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("移动速度倍率")
                             .set_step(0.01, .1)
                             .set_width(char_size.x * 9)
                             .set_is_optional()
@@ -260,7 +260,7 @@ class QuickSettingsScreen : public UiScreen {
 
       ImGui::Spacing();
 
-      ImGui::InputBool(ImGui::InputBoolParams("EnableMetronome").set_label("Enable metronome"),
+      ImGui::InputBool(ImGui::InputBoolParams("EnableMetronome").set_label("启用节拍器"),
                        PROTO_BOOL_FIELD(Settings, &updater_.settings, enable_metronome));
 
       // ImGui::InputFloat(ImGui::InputFloatParams("MetronomeBpm")
@@ -271,7 +271,7 @@ class QuickSettingsScreen : public UiScreen {
       //                       .set_width(char_size.x * 9),
       //                   PROTO_FLOAT_FIELD(Settings, &updater_.settings, metronome_bpm));
 
-      if (ImGui::Button("Clear BPM")) {
+      if (ImGui::Button("清除 BPM")) {
         updater_.settings.clear_metronome_bpm();
         updater_.settings.set_enable_metronome(false);
       }

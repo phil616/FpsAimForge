@@ -30,8 +30,8 @@ enum TargetScoreFilter { NO_FILTER, HAS_TARGET_SCORE, MISSING_TARGET_SCORE };
 
 inline const std::vector<std::pair<TargetScoreFilter, std::string>> kTargetScoreFilters{
     {TargetScoreFilter::NO_FILTER, ""},
-    {TargetScoreFilter::HAS_TARGET_SCORE, "Has target score"},
-    {TargetScoreFilter::MISSING_TARGET_SCORE, "No target score"},
+    {TargetScoreFilter::HAS_TARGET_SCORE, "有目标分数"},
+    {TargetScoreFilter::MISSING_TARGET_SCORE, "无目标分数"},
 };
 
 struct AllNames {
@@ -121,7 +121,7 @@ class ObjectBrowserImpl : public ObjectBrowser {
         result->selected_object_name = selected_variation_name;
       }
 
-      auto to_delete = delete_confirmation_dialog_.Draw("Delete");
+      auto to_delete = delete_confirmation_dialog_.Draw("删除");
       if (to_delete) {
         if (type_ == ObjectType::GUIDE) {
           app_.guide_manager().DeleteGuide(*to_delete);
@@ -143,17 +143,17 @@ class ObjectBrowserImpl : public ObjectBrowser {
         view_type_ = ViewType::ALL;
       }
       view_types = {
-          {ViewType::ALL, "Scenarios"},
-          {ViewType::RECENT, "Recent"},
+          {ViewType::ALL, "场景"},
+          {ViewType::RECENT, "最近"},
           {ViewType::STARRED, icons::kStarOutline},
       };
     } else {
-      const char* name = type_ == ObjectType::PLAYLIST ? "Playlists" : "Guides";
+      const char* name = type_ == ObjectType::PLAYLIST ? "训练列表" : "指南";
       view_types = {
           {ViewType::BASE, name},
-          {ViewType::AUTO, "Auto"},
-          {ViewType::ALL, "All"},
-          {ViewType::RECENT, "Recent"},
+          {ViewType::AUTO, "自动"},
+          {ViewType::ALL, "全部"},
+          {ViewType::RECENT, "最近"},
           {ViewType::STARRED, icons::kStarOutline},
       };
     }
@@ -164,17 +164,15 @@ class ObjectBrowserImpl : public ObjectBrowser {
 
     if (num_matches_ > 0) {
       ImGui::SameLine();
-      std::string maybe_s = num_matches_ == 1 ? "" : "s";
-      ImGui::TextDisabled(std::format(
-          "   {} {}{}", num_matches_, absl::AsciiStrToLower(ObjectTypeToString(type_)), maybe_s));
+      ImGui::TextDisabled(std::format("   共 {} 个{}", num_matches_, type_name_));
     }
 
     float spacing = ImGui::GetStyle().ItemSpacing.x;
     float search_icon_right_size = spacing + ImGui::GetDefaultCharSizeX() * 2;
 
-    if (ImGui::TreeNode("Advanced filters")) {
+    if (ImGui::TreeNode("高级筛选")) {
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Bundle");
+      ImGui::Text("资源包");
       ImGui::SameLine();
       ImGui::SimpleDropdown("BundlePicker", &bundle_name_filter_, bundle_names_.value());
       if (!bundle_name_filter_.empty()) {
@@ -185,7 +183,7 @@ class ObjectBrowserImpl : public ObjectBrowser {
       }
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Shot type");
+      ImGui::Text("射击类型");
       ImGui::SameLine();
       ImGui::SimpleTypeDropdown("ShotTypeFilterDropdown", &shot_type_filter_, shot_types_);
       if (shot_type_filter_ != ShotType::TYPE_NOT_SET) {
@@ -196,7 +194,7 @@ class ObjectBrowserImpl : public ObjectBrowser {
       }
 
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Target score");
+      ImGui::Text("目标分数");
       ImGui::SameLine();
       ImGui::SimpleTypeDropdown(
           "TargetScoreFilterDropdown", &target_score_filter_, kTargetScoreFilters);
@@ -222,11 +220,11 @@ class ObjectBrowserImpl : public ObjectBrowser {
       }
     } else {
       ImGui::HelpMarker(
-          "Filter results using case insensitive prefix search on words within the name. Spaces "
-          "between search terms means name must match all provided terms. This allows further "
-          "refining results by adding more terms/filters. \"cli\" matches \"AF Clicking\" and "
-          "\"AF MyClick\" as camel case words get split when matching. \"cli m\" matches \"AF "
-          "MyClick\". Use search terms like \"-cli\" to exclude matches.");
+          "按名称中各单词的前缀搜索，忽略大小写。"
+          "用空格分隔多个词时，名称必须匹配所有词。"
+          "例如，输入 cli 可找到 AF Clicking，也可找到 AF MyClick，"
+          "因为搜索时会按驼峰命名拆分单词。输入 cli m 可找到 AF MyClick。"
+          "在词前加减号可排除匹配项，例如 -cli。");
     }
 
     ImGui::BeginChild("SearchContent");
@@ -291,27 +289,27 @@ class ObjectBrowserImpl : public ObjectBrowser {
                              app_.bundle_manager().IsBundleReadonly(resource_name.bundle_name());
 
           if (!is_readonly) {
-            if (ImGui::Selectable(std::format("{} Edit", icons::kEdit))) {
+            if (ImGui::Selectable(std::format("{} 编辑", icons::kEdit))) {
               result->edit_object_name = name;
             }
           }
 
-          if (ImGui::Selectable(std::format("{} Copy", icons::kContentCopy))) {
+          if (ImGui::Selectable(std::format("{} 复制", icons::kContentCopy))) {
             result->copy_object_name = name;
           }
 
-          if (ImGui::Selectable(std::format("{} Select variation", icons::kTune))) {
+          if (ImGui::Selectable(std::format("{} 选择变体", icons::kTune))) {
             select_variation_dialog_.NotifyOpen(name);
           }
 
-          if (ImGui::Selectable(std::format("{} Recents", icons::kClose))) {
+          if (ImGui::Selectable(std::format("{} 移出最近记录", icons::kClose))) {
             app_.history_manager().DeleteRecentView(type_, name);
           }
 
           if (!is_readonly && !name_info.HasDynamicSuffix()) {
             ImGui::SpacedSeparator();
-            if (ImGui::Selectable(std::format("{} Delete", icons::kDelete))) {
-              delete_confirmation_dialog_.NotifyOpen(std::format("Delete \"{}\"?", name), name);
+            if (ImGui::Selectable(std::format("{} 删除", icons::kDelete))) {
+              delete_confirmation_dialog_.NotifyOpen(std::format("删除“{}”？", name), name);
             }
           }
           ImGui::EndPopup();
@@ -332,7 +330,7 @@ class ObjectBrowserImpl : public ObjectBrowser {
       if (ImGui::IconButton(icons::kDelete)) {
         app_.history_manager().DeleteRecentView(type_, name);
       }
-      ImGui::HelpTooltip("Delete from recents");
+      ImGui::HelpTooltip("从最近记录中移除");
     }
     if (view_type_ == ViewType::STARRED) {
       ImGui::SameLine();
@@ -354,7 +352,7 @@ class ObjectBrowserImpl : public ObjectBrowser {
       case ObjectType::CROSSHAIR:
         break;
     }
-    assert(false && "Unsupported object type");
+    assert(false && "不支持此对象类型");
     return false;
   }
 
@@ -404,7 +402,7 @@ class ObjectBrowserImpl : public ObjectBrowser {
       case ObjectType::CROSSHAIR:
         break;
     }
-    assert(false && "Unsupported object type");
+    assert(false && "不支持此对象类型");
     return all_names;
   }
 

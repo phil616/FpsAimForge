@@ -39,11 +39,11 @@ int main(int argc, char* argv[]) {
     std::string error_msg =
         *existing_pid_with_lock > 0
             ? std::format(
-                  "An existing instance of FpsAimForge is already running with process id: {}",
+                  "FpsAimForge 已在运行，进程号为 {}。",
                   *existing_pid_with_lock)
-            : "An existing instance of FpsAimForge is already running.";
+            : "FpsAimForge 已在运行。";
     SDL_ShowSimpleMessageBox(
-        SDL_MESSAGEBOX_ERROR, "FpsAimForge already open", error_msg.c_str(), nullptr);
+        SDL_MESSAGEBOX_ERROR, "FpsAimForge 已打开", error_msg.c_str(), nullptr);
     return 0;
   }
   auto pid_cleanup = absl::MakeCleanup([&]() { process_lock->ReleaseLockFile(); });

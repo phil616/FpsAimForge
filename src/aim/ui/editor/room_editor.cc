@@ -58,41 +58,41 @@ void DrawRoomEditorInputs(Room& room, CameraUpdates* camera_updates) {
   if (room.type_case() == Room::kSimpleRoom) {
     SimpleRoom* simple = room.mutable_simple_room();
     ImGui::InputFloat(
-        ImGui::InputFloatParams::WithLabelAsId("Width").set_step(1, 25).set_width(char_x * 12),
+        ImGui::InputFloatParams::WithLabelAsId("宽度").set_step(1, 25).set_width(char_x * 12),
         PROTO_FLOAT_FIELD(SimpleRoom, simple, width));
 
     ImGui::InputFloat(
-        ImGui::InputFloatParams::WithLabelAsId("Height").set_step(1, 25).set_width(char_x * 12),
+        ImGui::InputFloatParams::WithLabelAsId("高度").set_step(1, 25).set_width(char_x * 12),
         PROTO_FLOAT_FIELD(SimpleRoom, simple, height));
 
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Depth")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("深度")
                           .set_is_optional()
                           .set_default(400)
                           .set_step(1, 10)
                           .set_width(char_x * 12),
                       PROTO_FLOAT_FIELD(SimpleRoom, simple, depth));
     ImGui::SameLine();
-    ImGui::HelpMarker("If set the room will have a fixed depth and the back wall will be drawn");
+    ImGui::HelpMarker("设置后，房间深度固定，并绘制后墙。");
   }
 
   if (room.type_case() == Room::kBarrelRoom) {
     BarrelRoom* barrel = room.mutable_barrel_room();
     ImGui::InputFloat(
-        ImGui::InputFloatParams::WithLabelAsId("Radius").set_step(1, 5).set_width(char_x * 12),
+        ImGui::InputFloatParams::WithLabelAsId("半径").set_step(1, 5).set_width(char_x * 12),
         PROTO_FLOAT_FIELD(BarrelRoom, barrel, radius));
   }
 
   if (room.type_case() == Room::kCylinderRoom) {
     CylinderRoom* cylinder = room.mutable_cylinder_room();
     ImGui::InputFloat(
-        ImGui::InputFloatParams::WithLabelAsId("Height").set_step(1, 10).set_width(char_x * 12),
+        ImGui::InputFloatParams::WithLabelAsId("高度").set_step(1, 10).set_width(char_x * 12),
         PROTO_FLOAT_FIELD(CylinderRoom, cylinder, height));
 
     bool use_width_degrees = cylinder->width_degrees() > 0;
-    ImGui::InputBool("Width as degrees", CreateBoolField(&use_width_degrees));
+    ImGui::InputBool("以角度表示宽度", CreateBoolField(&use_width_degrees));
 
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Width");
+    ImGui::Text("宽度");
     ImGui::SameLine();
     float current_width_degrees = 0;
     if (use_width_degrees) {
@@ -106,7 +106,7 @@ void DrawRoomEditorInputs(Room& room, CameraUpdates* camera_updates) {
       current_width_degrees = cylinder->width_degrees();
     } else {
       ImGui::InputFloat(
-          ImGui::InputFloatParams("Width").set_min(1).set_default(100).set_step(1, 10).set_width(
+          ImGui::InputFloatParams("宽度").set_min(1).set_default(100).set_step(1, 10).set_width(
               char_x * 12),
           PROTO_FLOAT_FIELD(CylinderRoom, cylinder, width));
       cylinder->clear_width_degrees();
@@ -115,13 +115,13 @@ void DrawRoomEditorInputs(Room& room, CameraUpdates* camera_updates) {
     }
 
     ImGui::InputFloat(
-        ImGui::InputFloatParams::WithLabelAsId("Radius").set_min(1).set_step(1, 10).set_width(
+        ImGui::InputFloatParams::WithLabelAsId("半径").set_min(1).set_step(1, 10).set_width(
             char_x * 12),
         PROTO_FLOAT_FIELD(CylinderRoom, cylinder, radius));
 
-    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Sides")
+    ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("边数")
                           .set_is_optional()
-                          .set_optional_secondary_label("angle")
+                          .set_optional_secondary_label("角度")
                           .set_default(GetDefaultSideAngleForDegrees(current_width_degrees))
                           .set_step(0.5, 3)
                           .set_width(char_x * 10),
@@ -131,14 +131,14 @@ void DrawRoomEditorInputs(Room& room, CameraUpdates* camera_updates) {
   ImGui::SpacedSeparator();
 
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Camera position");
+  ImGui::Text("相机位置");
   ImGui::Indent();
   VectorEditor(
       ImGui::InputFloatParams("CameraPositionVector").set_step(1, 10).set_width(char_x * 10),
       room.mutable_camera_position());
   ImGui::Unindent();
 
-  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("Horizontal FOV")
+  ImGui::InputFloat(ImGui::InputFloatParams::WithLabelAsId("水平视野")
                         .set_is_optional()
                         .set_step(1, 5)
                         .set_min(1)
@@ -148,11 +148,11 @@ void DrawRoomEditorInputs(Room& room, CameraUpdates* camera_updates) {
 
   ImGui::Spacing();
   bool has_camera_up = room.has_camera_up();
-  ImGui::InputBool("Set camera up", CreateBoolField(&has_camera_up));
+  ImGui::InputBool("设置相机上方向", CreateBoolField(&has_camera_up));
   ImGui::SameLine();
   ImGui::HelpMarker(
-      "Define up for the camera (usually the z axis). This allows you to rotate the entire "
-      "scenario. (1, 0, 1) would be a 45 degree rotation.");
+      "定义相机的上方向（通常为 Z 轴），可以旋转整个场景。"
+      "例如，(1, 0, 1) 表示旋转 45 度。");
   if (has_camera_up) {
     if (IsZero(room.camera_up())) {
       room.mutable_camera_up()->set_z(1);
@@ -167,7 +167,7 @@ void DrawRoomEditorInputs(Room& room, CameraUpdates* camera_updates) {
 
   ImGui::Spacing();
   bool has_camera_front = room.has_camera_front();
-  ImGui::InputBool("Set camera front", CreateBoolField(&has_camera_front));
+  ImGui::InputBool("设置相机前方向", CreateBoolField(&has_camera_front));
   if (has_camera_front) {
     if (IsZero(room.camera_front())) {
       room.mutable_camera_front()->set_y(1);
@@ -182,14 +182,14 @@ void DrawRoomEditorInputs(Room& room, CameraUpdates* camera_updates) {
   }
 
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Look at point");
+  ImGui::Text("注视点");
   ImGui::SameLine();
   DrawOptionalRegionVec2Editor("LookAtPoint",
                                PROTO_PTR_FIELD(RegionVec2, Room, &room, look_at_point));
 
   ImGui::SpacedSeparator();
   ImGui::AlignTextToFramePadding();
-  ImGui::Text("Look around");
+  ImGui::Text("环顾四周");
 
   float yaw_per_click = 0.2;
   float pitch_per_click = 0.2;
@@ -216,8 +216,8 @@ void DrawRoomEditorInputs(Room& room, CameraUpdates* camera_updates) {
   }
 
   ImGui::SpacedSeparator();
-  ImGui::InputBool("Floor shadows", PROTO_BOOL_FIELD(Room, &room, draw_floor_shadows));
-  ImGui::InputBool("Roof shadows", PROTO_BOOL_FIELD(Room, &room, draw_roof_shadows));
+  ImGui::InputBool("地面阴影", PROTO_BOOL_FIELD(Room, &room, draw_floor_shadows));
+  ImGui::InputBool("顶面阴影", PROTO_BOOL_FIELD(Room, &room, draw_roof_shadows));
 }
 
 Room GetDefaultSimpleRoom() {

@@ -31,11 +31,11 @@ class SectionEditor {
     ImGui::IdGuard cid("LinkedGuides");
 
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Guides");
+    ImGui::Text("指南");
 
     if (section.guides_size() > 0 &&
         ImGui::BeginTable(
-            "Guides", 3, ImGui::kDefaultTableFlags, ImVec2(ImGui::GetDefaultCharSizeX() * 60, 0))) {
+            "指南", 3, ImGui::kDefaultTableFlags, ImVec2(ImGui::GetDefaultCharSizeX() * 60, 0))) {
       float drag_width = guide_drag_and_drop_.GetDragWidth();
       float menu_width = ImGui::GetIconButtonWidth(icons::kMoreVert);
 
@@ -83,7 +83,7 @@ class SectionEditor {
     }
 
     ImGui::Spacing();
-    if (ImGui::Button(std::format("{} Guide", icons::kAdd))) {
+    if (ImGui::Button(std::format("{} 指南", icons::kAdd))) {
       add_guide_dialog_->NotifyOpen();
     }
   }
@@ -99,7 +99,7 @@ class SectionEditor {
     }
 
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Playlists");
+    ImGui::Text("训练列表");
 
     if (section.playlists_size() > 0 &&
         ImGui::BeginTable("Playlists",
@@ -134,13 +134,13 @@ class SectionEditor {
         const char* item_menu = "PlaylistItemMenu";
         if (ImGui::BeginPopupContextItem(item_menu)) {
           list_updater.DrawCopyMenuItem(i);
-          if (ImGui::Selectable(std::format("{} Select variation", icons::kTune))) {
+          if (ImGui::Selectable(std::format("{} 选择变体", icons::kTune))) {
             editing_variation_i_ = i;
             select_variation_dialog_.NotifyOpen(playlist_name);
           }
           list_updater.DrawMoveMenuItems(i);
           if (info.cm_per_360) {
-            if (ImGui::Selectable(std::format("{} Add cm/360 variations", icons::kAdd))) {
+            if (ImGui::Selectable(std::format("{} 添加 cm/360 灵敏度变体", icons::kAdd))) {
               float step = 5;
               if (last_cm_per_360) {
                 step = *info.cm_per_360 - *last_cm_per_360;
@@ -185,7 +185,7 @@ class SectionEditor {
     }
 
     ImGui::Spacing();
-    if (ImGui::Button(std::format("{} Playlist", icons::kAdd))) {
+    if (ImGui::Button(std::format("{} 训练列表", icons::kAdd))) {
       add_playlist_dialog_->NotifyOpen();
     }
   }
@@ -229,7 +229,7 @@ class GuideEditorScreen : public BaseEditorScreen {
       GuideSection* section = def.mutable_sections(i);
 
       ImGui::AlignTextToFramePadding();
-      ImGui::TextFmt("Section {}", i + 1);
+      ImGui::TextFmt("第 {} 节", i + 1);
 
       const char* menu_id = "GuideSectionMenu";
       if (ImGui::BeginPopupContextItem(menu_id)) {
@@ -251,7 +251,7 @@ class GuideEditorScreen : public BaseEditorScreen {
     }
 
     ImGui::SpacedSeparator();
-    if (ImGui::Button(std::format("{} Add section", icons::kAdd))) {
+    if (ImGui::Button(std::format("{} 添加章节", icons::kAdd))) {
       updated_guide_.add_sections();
     }
 

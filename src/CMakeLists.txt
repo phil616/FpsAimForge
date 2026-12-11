@@ -1,3 +1,7 @@
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
+
 set(NAME "FpsAimForge")
 
 set(PROJECT_SOURCES

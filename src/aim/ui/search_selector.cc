@@ -61,7 +61,7 @@ void ScenarioSearchInput(Application& app,
   if (scenario_name->size() > 0) {
     ImGui::SameLine();
     ImGui::Text("%s", icons::kWarning);
-    ImGui::HelpTooltip("No matching scenarios");
+    ImGui::HelpTooltip("未找到匹配的场景");
   }
   auto scenario_names = app.scenario_manager().scenario_names();
   auto selected_scenario = SearchSelector(*scenario_name, *scenario_names, options);

@@ -89,15 +89,15 @@ class ClearHistoryDialog {
     }
     auto cleanup = absl::MakeCleanup([&]() { popup_.End(); });
 
-    ImGui::TextFmt("Delete history for \"{}\"?", name_info_.GetFullName());
+    ImGui::TextFmt("删除“{}”的历史记录？", name_info_.GetFullName());
     ImGui::AlignTextToFramePadding();
-    ImGui::TextFmt("Delete history for all variations ({})", variation_names_.size());
+    ImGui::TextFmt("删除所有变体的历史记录（{}）", variation_names_.size());
     ImGui::SameLine();
     ImGui::Checkbox("##VariationsCheckbox", &all_variations_);
 
     ImGui::SpacedSeparator();
 
-    if (ImGui::Button("Delete history")) {
+    if (ImGui::Button("删除历史记录")) {
       if (all_variations_) {
         for (const std::string& variation : variation_names_) {
           app_.stats_manager().DeleteAllStats(variation);
@@ -110,7 +110,7 @@ class ClearHistoryDialog {
     }
 
     ImGui::SameLine();
-    if (ImGui::Button("Cancel")) {
+    if (ImGui::Button("取消")) {
       popup_.Close();
       return false;
     }
@@ -161,7 +161,7 @@ void DrawScoresOverTimePlot(const std::string& scenario_name,
     ImPlot::PopStyleColor(1);
     ImPlot::PopStyleVar(1);
   });
-  std::string id = std::format("Scores Over Time##{}_{}", scenario_name, run_id);
+  std::string id = std::format("分数趋势##{}_{}", scenario_name, run_id);
   ImPlotFlags plot_flags = ImPlotFlags_NoTitle | ImPlotFlags_NoLegend | ImPlotFlags_NoMenus |
                            ImPlotFlags_NoBoxSelect | ImPlotFlags_NoMouseText;
   if (!ImPlot::BeginPlot(id.c_str(), ImVec2(-1, 0), plot_flags)) {
@@ -170,15 +170,15 @@ void DrawScoresOverTimePlot(const std::string& scenario_name,
 
   auto axis_flags =
       ImPlotAxisFlags_NoDecorations | ImPlotAxisFlags_NoHighlight | ImPlotAxisFlags_NoSideSwitch;
-  ImPlot::SetupAxis(ImAxis_X1, "Time", axis_flags);
-  ImPlot::SetupAxis(ImAxis_Y1, "Score", axis_flags);
+  ImPlot::SetupAxis(ImAxis_X1, "时间", axis_flags);
+  ImPlot::SetupAxis(ImAxis_Y1, "分数", axis_flags);
 
   ImPlot::SetupAxisLimits(ImAxis_X1, times.front(), times.back(), ImPlotCond_Always);
   ImPlot::SetupAxisLimits(
       ImAxis_Y1, scores_over_time.min_score * 0.95, scores_over_time.max_score * 1.05);
 
   // ImPlot::PlotShaded("Score History", times.data(), scores.data(), scores.size(), 0);
-  ImPlot::PlotLine("Score History", times.data(), scores.data(), scores.size());
+  ImPlot::PlotLine("历史分数", times.data(), scores.data(), scores.size());
 
   ImPlot::DragLineY(0, &threshold, kTopThresholdColor, 1.0f, ImPlotDragToolFlags_NoInputs);
   if (double_score_target > 0) {
@@ -197,8 +197,8 @@ void DrawScoresOverTimePlot(const std::string& scenario_name,
       float x_val = mouse_pos.x;
       float y_val = scores[closest_index];
       ImGui::BeginTooltip();
-      ImGui::Text("Score: %.2f", y_val);
-      ImGui::Text("Time: %.2f", x_val);
+      ImGui::Text("分数：%.2f", y_val);
+      ImGui::Text("时间：%.2f", x_val);
       ImGui::EndTooltip();
 
       ImPlotSpec spec;
@@ -387,22 +387,22 @@ class StatsScreen : public UiScreen {
   }
 
   void DrawLeftNav() {
-    if (ImGui::Selectable(std::format("{} Home", icons::kHome).c_str(), false)) {
+    if (ImGui::Selectable(std::format("{} 首页", icons::kHome).c_str(), false)) {
       ReturnHome();
     }
-    if (ImGui::Selectable(std::format("{} Stats", icons::kAssignment).c_str(),
+    if (ImGui::Selectable(std::format("{} 统计", icons::kAssignment).c_str(),
                           selected_screen_ == SelectedScreen::STATS)) {
       selected_screen_ = SelectedScreen::STATS;
     }
-    if (ImGui::Selectable(std::format("{} History", icons::kBarChart).c_str(),
+    if (ImGui::Selectable(std::format("{} 历史", icons::kBarChart).c_str(),
                           selected_screen_ == SelectedScreen::HISTORY)) {
       selected_screen_ = SelectedScreen::HISTORY;
     }
-    if (replay_ && ImGui::Selectable(std::format("{} Replay", icons::kLiveTv).c_str(), false)) {
+    if (replay_ && ImGui::Selectable(std::format("{} 回放", icons::kLiveTv).c_str(), false)) {
       PushNextScreen(CreateReplayViewerScreen(replay_, &app_));
     }
     if (performance_stats_) {
-      std::string label = std::format("{} Perf", icons::kSmartToy);
+      std::string label = std::format("{} 性能", icons::kSmartToy);
       if (kIsDebugBuild) {
         auto& worst_times = performance_stats_->worst_times;
         float total_ms = (worst_times.end - worst_times.start) / 1000.0;
@@ -436,32 +436,32 @@ class StatsScreen : public UiScreen {
     }
     if (ImGui::BeginTable("StatsTable", num_cols, flags, table_size)) {
       ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthStretch);
-      ImGui::TableSetupColumn("Diff", ImGuiTableColumnFlags_WidthStretch);
-      ImGui::TableSetupColumn("Score", ImGuiTableColumnFlags_WidthStretch);
-      ImGui::TableSetupColumn("Accuracy", ImGuiTableColumnFlags_WidthStretch);
+      ImGui::TableSetupColumn("差值", ImGuiTableColumnFlags_WidthStretch);
+      ImGui::TableSetupColumn("分数", ImGuiTableColumnFlags_WidthStretch);
+      ImGui::TableSetupColumn("命中率", ImGuiTableColumnFlags_WidthStretch);
       if (HasAccuracyPenalty()) {
-        ImGui::TableSetupColumn("Penalty", ImGuiTableColumnFlags_WidthStretch);
+        ImGui::TableSetupColumn("扣分", ImGuiTableColumnFlags_WidthStretch);
       }
       ImGui::TableSetupColumn("CM", ImGuiTableColumnFlags_WidthStretch);
-      ImGui::TableSetupColumn("Time", ImGuiTableColumnFlags_WidthStretch);
+      ImGui::TableSetupColumn("时间", ImGuiTableColumnFlags_WidthStretch);
 
       // Always pin current at top for scrolling.
       ImGui::TableSetupScrollFreeze(0, 2);
 
       ImGui::TableHeadersRow();
 
-      DrawStatsTableRow("Current", details_.stats, details_.stats);
+      DrawStatsTableRow("本次", details_.stats, details_.stats);
       if (!is_comparisons) {
         if (details_.all_stats.size() > 1) {
-          DrawStatsTableRow("High score", details_.stats, details_.previous_high_score_stats);
+          DrawStatsTableRow("最高分", details_.stats, details_.previous_high_score_stats);
         }
         if (details_.all_stats.size() > 2) {
-          DrawStatsTableRow("Average", details_.stats, details_.average_stats);
+          DrawStatsTableRow("平均", details_.stats, details_.average_stats);
         }
 
         if (details_.all_stats.size() > 1) {
           DrawStatsTableRow(
-              "Previous", details_.stats, details_.all_stats[details_.all_stats.size() - 2]);
+              "上一次", details_.stats, details_.all_stats[details_.all_stats.size() - 2]);
         }
 
       } else {
@@ -472,7 +472,7 @@ class StatsScreen : public UiScreen {
               break;
             }
             DrawStatsTableRow(
-                std::format("Previous{}", prev_index), details_.stats, details_.all_stats[i]);
+                std::format("往前第 {} 次", prev_index), details_.stats, details_.all_stats[i]);
             prev_index++;
           }
         }
@@ -584,12 +584,12 @@ class StatsScreen : public UiScreen {
     ImGui::Spacing();
     if (percent_diff > 0) {
       auto font = app_.font_manager().UseDefault();
-      ImGui::Button("NEW HIGH SCORE");
+      ImGui::Button("刷新最高分！");
     }
     {
       auto font = app_.font_manager().UseLarge();
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Score:");
+      ImGui::Text("分数：");
       ImGui::SameLine();
       ImGui::Text(MaybeIntToString(stats.score, 2));
     }
@@ -603,7 +603,7 @@ class StatsScreen : public UiScreen {
       std::string high_score_time = GetHowLongAgoStringFromEpochSeconds(
           details_.previous_high_score_stats.epoch_seconds, GetNowEpochSeconds());
       bool is_new_high = percent_diff > 0;
-      std::string prefix = is_new_high ? "Previous high score" : "Current high score";
+      std::string prefix = is_new_high ? "此前最高分" : "当前最高分";
       ImGui::HelpTooltip(std::format(
           "{}: {} ({})", prefix, MaybeIntToString(previous_high_score, 2), high_score_time));
     }
@@ -618,7 +618,7 @@ class StatsScreen : public UiScreen {
           ImGui::Button(std::format("5 {}", icons::kVerified));
         }
         auto font2 = app_.font_manager().UseDefault();
-        ImGui::HelpTooltip(std::format("Target score: {}", MaybeIntToString(score_target_, 1)));
+        ImGui::HelpTooltip(std::format("目标分数：{}", MaybeIntToString(score_target_, 1)));
       }
     }
 
@@ -648,7 +648,7 @@ class StatsScreen : public UiScreen {
             } else {
               diff_str = std::format(" (+{})", diff);
             }
-            prox_string += std::format("{}th: {}%{}\n", percentile, percent_value, diff_str);
+            prox_string += std::format("中心 {}% 区域：{}%{}\n", percentile, percent_value, diff_str);
           };
 
           ProximityPercentiles prev_p =
@@ -687,9 +687,9 @@ class StatsScreen : public UiScreen {
           ImGui::SameLine();
           ImGui::SetCursorPosY(ImGui::GetCursorPosY() + offset);
           ImGui::HelpMarker(
-              "Displays percentage of time within the specified middle % of the target. The 3 "
-              "values displayed are 100% (anywhere on target), 50%, 20%. 50% "
-              "means time in the center half of the target.");
+              "显示准星落在目标不同区域内的时间占比。"
+              "三个区域分别对应目标大小的 100%（整个目标）、50% 和 20%。"
+              "例如，50% 表示目标中心一半大小的区域。");
         }
       } else {
         std::string hit_percent = GetHitPercentageString(stats);
@@ -702,14 +702,14 @@ class StatsScreen : public UiScreen {
       std::string high_score_time = GetHowLongAgoStringFromEpochSeconds(
           details_.previous_high_score_stats.epoch_seconds, GetNowEpochSeconds());
       bool is_new_high = percent_diff > 0;
-      std::string prefix = is_new_high ? "Previous high" : "Current high";
+      std::string prefix = is_new_high ? "此前最高" : "当前最高";
       ImGui::TextFmt(
           "{}: {} ({})", prefix, MaybeIntToString(previous_high_score, 2), high_score_time);
     }
     if (all_stats.size() > 2) {
       auto avg_comparison = GetStatsComparison(details_.stats, details_.average_stats);
       ImGui::AlignTextToFramePadding();
-      ImGui::Text("Average");
+      ImGui::Text("平均");
       ImGui::BeginDisabled();
       ImGui::SameLine();
       ImGui::Button(std::format("{}###avg_diff_button", avg_comparison.score_diff_percent_string));
@@ -717,7 +717,7 @@ class StatsScreen : public UiScreen {
     }
 
     if (all_stats.size() > 1) {
-      ImGui::TextFmt("{} total runs", all_stats.size());
+      ImGui::TextFmt("共 {} 次训练", all_stats.size());
     }
   }
 
@@ -787,11 +787,11 @@ class StatsScreen : public UiScreen {
 
   void DrawHistoryListTable() {
     ImGui::Spacing();
-    if (ImGui::Button("Clear history")) {
+    if (ImGui::Button("清空历史记录")) {
       clear_history_dialog_.NotifyOpen(scenario_name_);
     }
     ImGui::AlignTextToFramePadding();
-    ImGui::Text("Sort by score");
+    ImGui::Text("按分数排序");
     ImGui::SameLine();
     if (ImGui::Checkbox("##HistorySortByScore", &sort_by_score_)) {
       history_rows_ = {};
@@ -835,10 +835,10 @@ class StatsScreen : public UiScreen {
     ImGuiTableFlags flags = ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_RowBg |
                             ImGuiTableFlags_BordersV | ImGuiTableFlags_ScrollY;
     if (ImGui::BeginTable("HistoryTable", 5, flags, ImVec2(0, remaining_height))) {
-      ImGui::TableSetupColumn("Run", ImGuiTableColumnFlags_WidthFixed, char_x_ * 4);
-      ImGui::TableSetupColumn("Score", ImGuiTableColumnFlags_WidthFixed, char_x_ * 8);
+      ImGui::TableSetupColumn("训练", ImGuiTableColumnFlags_WidthFixed, char_x_ * 4);
+      ImGui::TableSetupColumn("分数", ImGuiTableColumnFlags_WidthFixed, char_x_ * 8);
       ImGui::TableSetupColumn("CM", ImGuiTableColumnFlags_WidthFixed, char_x_ * 5);
-      ImGui::TableSetupColumn("Time", ImGuiTableColumnFlags_WidthFixed, char_x_ * 12);
+      ImGui::TableSetupColumn("时间", ImGuiTableColumnFlags_WidthFixed, char_x_ * 12);
       ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, char_x_ * 10);
       ImGui::TableHeadersRow();
 

@@ -36,7 +36,7 @@ class PlaylistComponentImpl : public PlaylistComponent {
 
     const std::string& playlist_name = run->playlist.name;
 
-    auto playlist_to_delete = delete_confirmation_dialog_.Draw("Delete");
+    auto playlist_to_delete = delete_confirmation_dialog_.Draw("删除");
     if (playlist_to_delete) {
       app_.playlist_manager().DeletePlaylist(playlist_to_delete->name);
       app_.bundle_manager().SaveDirtyBundles();
@@ -69,27 +69,27 @@ class PlaylistComponentImpl : public PlaylistComponent {
       bool is_readonly = name_info.IsUnderlyingItemReadonly() ||
                          app_.bundle_manager().IsBundleReadonly(GetBundleName(run->playlist.name));
       if (!is_readonly) {
-        if (ImGui::Selectable(std::format("{} Edit", icons::kEdit))) {
+        if (ImGui::Selectable(std::format("{} 编辑", icons::kEdit))) {
           PlaylistEditorOptions opts;
           opts.name = run->playlist.name;
           app_.PushNextScreen(CreatePlaylistEditorScreen(opts));
         }
       }
 
-      if (ImGui::Selectable(std::format("{} Copy", icons::kContentCopy))) {
+      if (ImGui::Selectable(std::format("{} 复制", icons::kContentCopy))) {
         copy_dialog_.NotifyOpen(run->playlist);
       }
-      if (ImGui::Selectable(std::format("{} Shuffle", icons::kShuffle))) {
+      if (ImGui::Selectable(std::format("{} 随机排序", icons::kShuffle))) {
         run->Shuffle(app_.rand());
       }
-      if (ImGui::Selectable(std::format("{} Reset run", icons::kRestartAlt))) {
+      if (ImGui::Selectable(std::format("{} 重置进度", icons::kRestartAlt))) {
         app_.playlist_manager().ClearRun(run->playlist.name);
         run = app_.playlist_manager().GetCurrentRun();
       }
-      if (ImGui::Selectable(std::format("{} Select variation", icons::kTune))) {
+      if (ImGui::Selectable(std::format("{} 选择变体", icons::kTune))) {
         select_variation_dialog_.NotifyOpen(run->playlist.name);
       }
-      if (ImGui::Selectable(std::format("{} Clear variation", icons::kClear))) {
+      if (ImGui::Selectable(std::format("{} 清除变体", icons::kClear))) {
         NameInfo clear_name = name_info;
         clear_name.ClearVariations();
         std::string new_name = clear_name.GetFullName();
@@ -99,8 +99,8 @@ class PlaylistComponentImpl : public PlaylistComponent {
 
       bool hide_description = app_.local_store().GetBool(kHideDescriptionsKey);
       std::string description_text =
-          hide_description ? std::format("{} Show descriptions", icons::kVisibility)
-                           : std::format("{} Hide descriptions", icons::kVisibilityOff);
+          hide_description ? std::format("{} 显示说明", icons::kVisibility)
+                           : std::format("{} 隐藏说明", icons::kVisibilityOff);
       if (ImGui::Selectable(description_text)) {
         app_.local_store().PutBool(kHideDescriptionsKey, !hide_description);
       }
@@ -109,13 +109,13 @@ class PlaylistComponentImpl : public PlaylistComponent {
       if (is_readonly) {
         ImGui::AlignTextToFramePadding();
         ImGui::BeginDisabled();
-        ImGui::Text("%s Readonly", icons::kEditOff);
+        ImGui::Text("%s 只读", icons::kEditOff);
         ImGui::EndDisabled();
         ImGui::HelpTooltip(
-            std::format("Bundle \"{}\" is readonly.", GetBundleName(run->playlist.name)));
+            std::format("资源包“{}”为只读。", GetBundleName(run->playlist.name)));
       } else {
-        if (ImGui::Selectable(std::format("{} Delete", icons::kDelete))) {
-          delete_confirmation_dialog_.NotifyOpen(std::format("Delete \"{}\"?", playlist_name),
+        if (ImGui::Selectable(std::format("{} 删除", icons::kDelete))) {
+          delete_confirmation_dialog_.NotifyOpen(std::format("删除“{}”？", playlist_name),
                                                  run->playlist);
         }
       }
@@ -177,7 +177,7 @@ class PlaylistListComponentImpl : public PlaylistListComponent {
     ImVec2 char_size = ImGui::CalcTextSize("A");
 
     ImGui::Spacing();
-    if (ImGui::Button(std::format("{} Playlist", icons::kAdd))) {
+    if (ImGui::Button(std::format("{} 训练列表", icons::kAdd))) {
       PlaylistEditorOptions opts;
       opts.name = "";
       opts.is_new_playlist = true;
@@ -363,13 +363,13 @@ class PlaylistRunComponentImpl : public PlaylistRunComponent {
       if (is_playlist_readonly) {
         return;
       }
-      if (section.Item(std::format("{} Edit playlist", icons::kEdit))) {
+      if (section.Item(std::format("{} 编辑训练列表", icons::kEdit))) {
         PlaylistEditorOptions opts;
         opts.name = run.playlist.name;
         app_.PushNextScreen(CreatePlaylistEditorScreen(opts));
       }
       if (!run.playlist.def().has_levels()) {
-        if (section.Item(std::format("{} Add new scenario", icons::kAdd))) {
+        if (section.Item(std::format("{} 添加新场景", icons::kAdd))) {
           ScenarioEditorOptions opts;
           opts.scenario_name = scenario_name;
           opts.is_new_copy = true;
